@@ -70,3 +70,21 @@ Escenario: Consultar un kit con teclado en modo de alto contraste
 ~~~
 
 **Revisión INVEST.** La calculadora puede evaluarse con un hogar de ejemplo, el catálogo con kits de muestra y la accesibilidad con una vista de prueba. Esto permite revisar cada historia de manera independiente. El diseño de los controles es negociable. El valor para el usuario figura en la cláusula «para» de cada historia. El tablero estima su esfuerzo en 5, 3 y 2 PH. Cada escenario acota una tarea pequeña y establece un resultado observable. El recorrido de HU-03 comprueba parte de RNF-02; la revisión completa de WCAG 2.1 AA queda prevista en la sección 2.
+
+## 4. Matriz de trazabilidad de requisitos (RTM)
+
+Cada fila enlaza un requisito con una historia del [tablero](tablero.md), el componente que deberá satisfacerlo y la prueba que permitirá comprobarlo. Las rutas y los nombres de las pruebas son propuestas de diseño. Todas las pruebas figuran como planificadas.
+
+| Requisito | Historia | Componente y archivo previstos | Prueba automatizada prevista y resultado esperado |
+| --- | --- | --- | --- |
+| RF-01 | HU-01 | CalculadoraServicio en `app/services/calculadora.py` y formulario en `app/templates/calculadora.html` | `tests/test_calculadora.py::test_hogar_cuatro_personas` comprobará 36 L, 24.000 kcal y la recomendación del kit con precio y opción de compra. |
+| RF-02 | HU-02 | CatalogoServicio en `app/services/catalogo.py` | `tests/test_catalogo.py::test_categorias_y_filtro` comprobará las cuatro categorías y que el filtro Médico/Trauma devuelva únicamente kits médicos. |
+| RF-03 | HU-04, HU-05 | CarritoServicio en `app/services/carrito.py` y PedidoServicio en `app/services/pedidos.py` | `tests/test_pedidos.py::test_validacion_de_stock` cubrirá el cambio de cantidad y la confirmación. Un pedido válido descontará las unidades una sola vez y uno sin existencias suficientes será rechazado. |
+| RF-04 | HU-07 | InventarioServicio en `app/services/inventario.py` | `tests/test_alerta.py::test_reserva_por_alerta_roja` comprobará que un kit bloqueado conserve sus unidades reservadas para Protección Civil tras un intento de compra individual. |
+| RF-05 | HU-06 | FichaServicio en `app/services/ficha.py` | `tests/test_ficha.py::test_descarga_ficha_tras_confirmacion` comprobará que el pedido confirmado inicie la descarga de un PDF legible sin conexión con los consejos de 72 horas. |
+| RNF-01 | HU-01, HU-02¹ | Vista de calculadora en `app/templates/calculadora.html` | `tests/test_rendimiento.py::test_calculadora_lista_en_3g` medirá la carga hasta que el formulario admita datos y exigirá menos de 1,2 s bajo el perfil 3G registrado. |
+| RNF-02 | HU-03 | Plantilla común en `app/templates/base.html` y estilos en `app/static/accesibilidad.css` | `tests/test_accesibilidad.py::test_contraste_y_teclado` comprobará activación por teclado, contraste y foco visible. Se complementará con la revisión de criterios WCAG de la sección 2. |
+| RNF-03 | HU-05 | PedidoServicio en `app/services/pedidos.py` y persistencia SQLite en `app/models/pedido.py` | `tests/test_transacciones.py::test_ultima_unidad_concurrente` exigirá una sola confirmación. `tests/test_transacciones.py::test_reversion_de_pedido` comprobará que un fallo revierta tanto el pedido como la modificación de stock. |
+| RNF-04 | HU-08 | Protección de direcciones en `app/services/privacidad.py` | `tests/test_privacidad.py::test_direccion_cifrada_en_reposo` comprobará con una dirección ficticia que el registro contiene el valor cifrado y que la lectura autorizada recupera el original. |
+
+¹ El tablero del Día 1 asocia RNF-01 al catálogo (HU-02). Se conserva ese vínculo histórico. La guía del Día 2 fija el umbral de 1,2 s para la **calculadora**, por lo que la prueba de aceptación se vincula a HU-01.

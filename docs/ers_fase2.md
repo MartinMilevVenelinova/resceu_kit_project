@@ -13,3 +13,14 @@
 | RF-05 · Ficha de emergencia | Al completar un pedido, el sistema facilitará al comprador la descarga automática de una Ficha de Resiliencia en PDF con consejos de supervivencia familiar para 72 horas. | Tras confirmar un pedido, el comprador deberá recibir un PDF que pueda abrir y consultar sin conexión. | HU-06 |
 
 Los cálculos de RF-01 siguen el escenario de la guía del Día 2 (pág. 3). Las variantes por edad y mascota del catálogo y de la especificación de referencia quedan fuera de ese escenario.
+
+## 2. Requisitos no funcionales
+
+Estos requisitos describen condiciones de calidad que deberá cumplir la aplicación. La clasificación FURPS+ y los identificadores siguen la guía del Día 2 (pág. 3). La última columna propone comprobaciones para cuando exista la aplicación.
+
+| ID | Categoría FURPS+ | Condición de aceptación | Comprobación prevista |
+| --- | --- | --- | --- |
+| RNF-01 | Rendimiento | La calculadora deberá cargar en menos de 1,2 segundos en una conexión móvil 3G. | Simular 3G en el navegador, registrar el perfil utilizado y medir desde el inicio de la navegación hasta que el formulario admita datos. Una medición de 1,2 s o más incumple el umbral. |
+| RNF-02 | Usabilidad y accesibilidad | La interfaz deberá cumplir WCAG 2.1 nivel AA, ofrecer un modo de alto contraste y permitir la navegación por teclado. | Revisar los criterios A y AA aplicables. Como comprobación práctica, recorrer la calculadora con el teclado, activar el alto contraste y obtener un resultado con el foco visible durante el recorrido. |
+| RNF-03 | Fiabilidad | El checkout deberá registrar el pedido y descontar el stock dentro de una misma transacción ACID en SQLite. El stock deberá permanecer en cero o por encima. | Con 1 unidad y 2 compras simultáneas de esa unidad, deberá confirmarse exactamente 1 pedido y quedar el stock en 0. Si falla la operación antes de confirmarse la transacción, deberán conservarse el stock y el número de pedidos previos. |
+| RNF-04 | Funcionalidad · seguridad | Las direcciones personales de envío deberán almacenarse cifradas en reposo como medida de protección de datos prevista por la guía. | Guardar una dirección ficticia y consultar directamente el registro en SQLite. El campo deberá contener el valor cifrado y la lectura autorizada desde la aplicación deberá recuperar la dirección original. |

@@ -18,16 +18,21 @@ class PruebasHTTP(TestCase):
         self.addCleanup(self.temporal.cleanup)
         self.app = Aplicacion(Path(self.temporal.name), "local")
         self.compra = {
-            "lineas": {"medico": 1}, "familia": False,
-            "direccion": "Calle de Ejemplo 10", "solicitud": str(uuid4()),
+            "lineas": {"medico": 1},
+            "familia": False,
+            "direccion": "Calle de Ejemplo 10",
+            "solicitud": str(uuid4()),
         }
 
     def post(self, ruta: str, datos: dict, clave: str = "") -> tuple[int, dict]:
         body = json.dumps(datos).encode()
         env = {
-            "PATH_INFO": ruta, "HTTP_HOST": "127.0.0.1",
-            "HTTP_AUTHORIZATION": "Bearer " + clave, "REQUEST_METHOD": "POST",
-            "CONTENT_TYPE": "application/json", "CONTENT_LENGTH": str(len(body)),
+            "PATH_INFO": ruta,
+            "HTTP_HOST": "127.0.0.1",
+            "HTTP_AUTHORIZATION": "Bearer " + clave,
+            "REQUEST_METHOD": "POST",
+            "CONTENT_TYPE": "application/json",
+            "CONTENT_LENGTH": str(len(body)),
             "wsgi.input": BytesIO(body),
         }
         estado = []

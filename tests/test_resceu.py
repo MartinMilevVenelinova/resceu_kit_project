@@ -69,7 +69,9 @@ class PruebasResceu(TestCase):
             self.comprar(lineas={"familiar": 1, "medico": 99})
         self.assertEqual(catalogo(self.ruta)[0]["stock"], 10)
         with conexion(self.ruta) as db:
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0], 0)
+            self.assertEqual(
+                db.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0], 0
+            )
 
     def test_fallo_de_escritura_revierte_pedido_y_stock(self) -> None:
         with conexion(self.ruta) as db:
@@ -81,7 +83,9 @@ class PruebasResceu(TestCase):
             self.comprar()
         self.assertEqual(catalogo(self.ruta)[0]["stock"], 10)
         with conexion(self.ruta) as db:
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0], 0)
+            self.assertEqual(
+                db.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0], 0
+            )
 
     def test_reintento_no_duplica(self) -> None:
         solicitud = str(uuid4())

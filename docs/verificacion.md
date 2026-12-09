@@ -7,12 +7,25 @@ Los puntos de la segunda columna son los pesos de la guía del Día 8. La califi
 | UD1–2 · Plan y requisitos | 15 | [README](../README.md), [tablero del Día 1](tablero.md) y [ERS](ers_fase2.md). Ocho historias, tres tareas iniciales, cinco RF y cuatro RNF. |
 | UD3 · UML | 15 | Tres diagramas en [docs/uml](uml/): actores, clases con multiplicidades y secuencia del checkout. |
 | UD4 · Interfaz y calculadora | 20 | Chromium ejecutó el formulario, el filtro de cuatro categorías, el contraste persistente, el carrito y la descarga de la ficha. Comprobados anchos de 390 y 1280 px y apertura de la ficha del kit con teclado. Sin errores de JavaScript o de consola de la página en ese recorrido. |
-| UD5 · Calidad | 15 | Presentación, dominio/persistencia y servicios separados. Se verificaron con el AST de Python las anotaciones en las firmas y los docstrings públicos de `app/` y `run.py`. Auditorías oficiales de Black y Flake8 pendientes en el entorno virtual. |
-| UD6 · Pruebas | 15 | 14 pruebas de servicio y 4 pruebas HTTP superadas con `unittest`. La suite Pytest incluye también tres casos del modelo con una fixture. Pendientes la ejecución completa con Pytest y su informe de cobertura. |
+| UD5 · Calidad | 15 | Presentación, dominio/persistencia y servicios separados. Se verificaron con el AST de Python las anotaciones en las firmas y los docstrings públicos de `app/` y `run.py`. Black dejó los 16 archivos de aplicación y arranque sin cambios. Flake8 finalizó con cero avisos (88 caracteres, complejidad máxima 10). |
+| UD6 · Pruebas | 15 | Pytest ejecutó 21 casos con éxito: 14 de dominio e integración, 4 HTTP y 3 del modelo con fixture. Cobertura de sentencias de `app`: 84 % (321 sentencias, 52 sin ejecutar en la suite). |
 | UD7 · Excepciones y logging | 10 | Excepciones específicas para stock, alerta, contacto y pago. Un pedido confirmado produjo INFO, una compra de kit bloqueado produjo WARNING y un error de escritura inducido en una base temporal produjo ERROR y respuesta HTTP 500. Los tres niveles se comprobaron en `logs/resceu_sistema.log`. |
-| UD8 · Documentación y entrega | 10 | [Manual](manual.md), README, manifiesto de dependencias y esta revisión. La aplicación y la ficha se probaron con el Python disponible en el equipo. La instalación íntegra del manifiesto en el entorno nuevo y el commit de release quedan pendientes de la validación final. |
+| UD8 · Documentación y entrega | 10 | [Manual](manual.md), README, manifiesto de dependencias y esta revisión. Se instaló `requirements.txt` en un segundo entorno virtual vacío con Python 3.11.9 mediante las ruedas locales de las dependencias. `pip check` terminó sin conflictos y las 21 pruebas pasaron también en ese entorno. |
 
 ## Resultado de pruebas locales
+
+```text
+python -m pytest -v --cov=app --cov-report=term-missing tests
+21 passed · TOTAL 321 sentencias, 52 sin ejecutar · cobertura 84 %
+
+python -m black --check app run.py
+16 files would be left unchanged.
+
+python -m flake8 app run.py --max-line-length=88 --max-complexity=10 --statistics
+Código de salida 0, sin avisos.
+```
+
+Comprobación adicional con la biblioteca estándar:
 
 ```text
 python -m unittest discover -s tests -p test_resceu.py -v
@@ -32,7 +45,7 @@ En la prueba de concurrencia dos compradores solicitaron todo el stock restante 
 | RF-03 · Compra | `app/services/pedidos.py` | Validación de cantidades, descuento e IVA, reintento sin doble cargo de stock y rechazo por existencias. |
 | RF-04 · Alerta Roja | `app/services/catalogo.py` y `app/templates/admin.html` | El panel reservó un kit médico y una compra posterior devolvió HTTP 423. La liberación recuperó el stock. |
 | RF-05 · Ficha PDF | `app/services/ficha.py` | Descarga desde Chromium y lectura del PDF generado. Comprobados el importe y el apartado de plan familiar. |
-| RNF-01 · Rendimiento | Formulario, estilos y JavaScript locales | Formulario con el resultado visible a 1.019 ms en la última medición local de Chromium, ventana de 390 px, latencia simulada de 150 ms y 750/250 kbit/s. El umbral del ejercicio es inferior a 1.200 ms. Es una medición puntual. |
+| RNF-01 · Rendimiento | Formulario, estilos y JavaScript locales | Formulario con el resultado visible a 1.029 ms en la última medición local de Chromium, ventana de 390 px, latencia simulada de 150 ms y 750/250 kbit/s. El umbral del ejercicio es inferior a 1.200 ms. Es una medición puntual. |
 | RNF-02 · Accesibilidad | HTML semántico, enlace de salto, estilos de foco y selector de contraste | Comprobaciones de teclado, apertura de ficha y persistencia de contraste tras recarga. La evaluación integral de criterios WCAG 2.1 AA sigue pendiente. |
 | RNF-03 · Integridad | `app/models/database.py` y `app/services/pedidos.py` | Concurrencia, reversión de todas las líneas y reintento idempotente verificados. |
 | RNF-04 · Privacidad | `app/services/privacidad.py` y campo cifrado del pedido | La lectura directa del campo devuelve datos cifrados. Con la clave correcta se recuperó la dirección ficticia. Base, clave y log están excluidos de Git. |

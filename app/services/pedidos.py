@@ -8,6 +8,12 @@ from uuid import UUID, uuid4
 
 from cryptography.fernet import Fernet
 
+from app.exceptions.errores_resceu import (
+    AlertaCatastrofeActivaError,
+    DatosContactoInvalidosError,
+    PagoRechazadoError,
+    StockAgotadoError,
+)
 from app.models.database import conexion
 
 IVA = 21
@@ -35,10 +41,12 @@ def _validar(datos: dict) -> tuple[str, dict, bool, str]:
             raise ValueError("La cantidad debe ser un entero superior a cero.")
     direccion = datos.get("direccion")
     if not isinstance(direccion, str):
-        raise ValueError("Introduce una dirección de entrega.")
+        raise DatosContactoInvalidosError("Introduce una dirección de entrega.")
     direccion = direccion.strip()
     if not MIN_DIRECCION <= len(direccion) <= MAX_DIRECCION:
-        raise ValueError("La dirección debe tener entre 5 y 160 caracteres.")
+        raise DatosContactoInvalidosError(
+            "La dirección debe tener entre 5 y 160 caracteres."
+        )
     familia = datos.get("familia", False)
     if type(familia) is not bool:
         raise ValueError("El descuento debe estar marcado o desmarcado.")
@@ -56,9 +64,9 @@ def _reservar(db: sqlite3.Connection, lineas: dict) -> list[tuple]:
         if fila is None:
             raise ValueError("El kit seleccionado no existe.")
         if fila["bloqueado"]:
-            raise ValueError("Kit reservado por Alerta Roja.")
+            raise AlertaCatastrofeActivaError("Kit reservado por Alerta Roja.")
         if cantidad > fila["stock"]:
-            raise ValueError("Stock insuficiente para " + fila["nombre"] + ".")
+            raise StockAgotadoError("Stock insuficiente para " + fila["nombre"] + ".")
         db.execute("UPDATE kits SET stock=stock-? WHERE id=?", (cantidad, kit))
         detalle.append((kit, cantidad, fila["precio"]))
     return detalle
@@ -77,6 +85,9 @@ def procesar_compra(ruta: Path, cifrado: Fernet, datos: dict) -> dict:
     """
     solicitud, lineas, familia, direccion = _validar(datos)
     # La dirección se compara descifrada en un reintento; su hash no se almacena.
+    pago = datos.get("pago", "aceptado")
+    if pago != "aceptado":
+        raise PagoRechazadoError("Pago simulado rechazado.")
     canon = json.dumps([lineas, familia], sort_keys=True).encode()
     huella = hashlib.sha256(canon).hexdigest()
     with conexion(ruta) as db:

@@ -125,6 +125,7 @@ compra.onsubmit = async e => {
     solicitud: solicitud ||= crypto.randomUUID(),
     lineas: Object.fromEntries(carrito),
     familia: compra.elements.familia.checked,
+    pago: compra.elements.pago.value,
     direccion: compra.elements.direccion.value.trim()
   };
   document.querySelector("main").inert = true;

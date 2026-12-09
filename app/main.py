@@ -1,20 +1,21 @@
 """Presentación HTTP local. Las reglas de compra residen en los servicios."""
 
 import json
-import logging
 import secrets
 from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import parse_qs
-from wsgiref.simple_server import make_server
+from wsgiref.simple_server import WSGIRequestHandler, make_server
 from wsgiref.types import StartResponse, WSGIEnvironment
 
+from app.exceptions.errores_resceu import RescEUError
 from app.models.database import inicializar
 from app.services.calculadora import calcular
 from app.services.catalogo import activar_alerta, catalogo
 from app.services.ficha import generar_ficha
 from app.services.pedidos import procesar_compra
 from app.services.privacidad import cargar_clave
+from app.utils.auditoria import LOGGER, configurar_logger
 
 APP = Path(__file__).resolve().parent
 PORT = 8000
@@ -78,7 +79,9 @@ class Aplicacion:
         if ruta == "/api/calcular":
             return _json(calcular(datos))
         if ruta == "/api/pedidos":
-            return _json(procesar_compra(self.ruta, self.cifrado, datos))
+            recibo = procesar_compra(self.ruta, self.cifrado, datos)
+            LOGGER.info("Compra confirmada. Total en céntimos: %d", recibo["total"])
+            return _json(recibo)
         if ruta == "/api/alerta":
             token = env.get("HTTP_AUTHORIZATION", "")
             correcto = secrets.compare_digest(
@@ -87,6 +90,7 @@ class Aplicacion:
             if not correcto:
                 return _json({"error": "Clave incorrecta."}, HTTPStatus.FORBIDDEN)
             activar_alerta(self.ruta, datos.get("kit", ""), datos.get("activa"))
+            LOGGER.info("Actualización de Alerta Roja. Activa: %s", datos["activa"])
             return _json({"ok": True})
         return _json({"error": "Ruta desconocida."}, HTTPStatus.NOT_FOUND)
 
@@ -106,12 +110,15 @@ class Aplicacion:
                 resultado = _json(
                     {"error": "Método inválido."}, HTTPStatus.METHOD_NOT_ALLOWED
                 )
+        except RescEUError as exc:
+            LOGGER.warning("Operación rechazada: %s", type(exc).__name__)
+            resultado = _json({"error": str(exc)}, exc.status)
         except ValueError as exc:
             resultado = _json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
         except LookupError:
             resultado = _json({"error": "Recurso desconocido."}, HTTPStatus.NOT_FOUND)
         except Exception:
-            logging.getLogger("resceu").exception("Error interno de la aplicación")
+            LOGGER.exception("Error interno de la aplicación")
             resultado = _json(
                 {"error": "Error interno."}, HTTPStatus.INTERNAL_SERVER_ERROR
             )
@@ -129,11 +136,20 @@ class Aplicacion:
         return [body]
 
 
+class AccesoLocal(WSGIRequestHandler):
+    """Omite parámetros y enlaces privados de los registros de acceso."""
+
+    def log_request(self, code: str | int = "-", size: str | int = "-") -> None:
+        """Registra solo método y estado, sin credenciales ni enlaces a fichas."""
+        LOGGER.debug("Respuesta HTTP: %s %s", self.command, code)
+
+
 def main() -> None:
     """Inicia el servidor y muestra la clave temporal del panel local."""
+    configurar_logger(APP.parent / "logs")
     clave = secrets.token_urlsafe(24)
     app = Aplicacion(APP.parent / "instance", clave)
-    with make_server("127.0.0.1", PORT, app) as server:
+    with make_server("127.0.0.1", PORT, app, handler_class=AccesoLocal) as server:
         print(f"Web: http://127.0.0.1:{PORT} · Panel: /admin", flush=True)
         print(f"Clave temporal del panel: {clave}", flush=True)
         server.serve_forever()

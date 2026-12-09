@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rescEU-Kit · Preparación de 72 horas</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/js/interfaz.js"></script>
+</head>
+<body>
+<a class="salto" href="#principal">Saltar al contenido</a>
+<header><div class="barra"><a class="marca" href="/">rescEU<span>-Kit</span></a>
+<nav aria-label="Principal"><a href="#calculadora">Calculadora</a><a href="#catalogo">Catálogo</a><a href="#pedido">Carrito</a></nav>
+<button id="contraste" type="button" aria-pressed="false">Alto contraste</button></div></header>
+<main id="principal" tabindex="-1">
+<section id="calculadora">
+  <h1>Prepara tu hogar para 72 horas</h1>
+  <p>Indica quién vive en casa para calcular las provisiones del ejercicio.</p>
+  <div class="panel">
+    <form id="hogar"><fieldset><legend>Composición del hogar</legend>
+      <label>Adultos<input name="adultos" type="number" min="0" max="999" step="1" value="2" required></label>
+      <label>Niños<input name="ninos" type="number" min="0" max="999" step="1" value="1" required></label>
+      <label>Mayores<input name="mayores" type="number" min="0" max="999" step="1" value="1" required></label>
+      <label>Días de autonomía<input name="dias" type="number" min="1" max="365" step="1" value="3" required></label>
+    </fieldset></form>
+    <div class="resultado" aria-live="polite" aria-atomic="true"><h2>Provisiones estimadas</h2><p id="raciones"></p><a id="sugerencia" href="#cat-familiar">Ver kit familiar</a></div>
+  </div>
+</section>
+<section id="catalogo"><h2>Catálogo de kits</h2>
+  <label class="filtro">Categoría <select id="filtro"><option value="">Todas las categorías</option></select></label>
+  <div id="kits" class="rejilla"></div>
+</section>
+<section id="pedido"><h2>Tu carrito</h2><div id="lineas"></div>
+  <form id="compra">
+    <label class="check"><input type="checkbox" name="familia"> Aplicar descuento de familia numerosa (15 %)</label>
+    <p id="importe"></p>
+    <label>Dirección de entrega ficticia<input name="direccion" minlength="5" maxlength="160" placeholder="Calle de Ejemplo 10" required></label>
+    <button class="primario" type="submit">Confirmar compra simulada</button>
+  </form>
+  <p id="estado" role="status"></p><a id="ficha" hidden>Descargar de nuevo la ficha PDF</a>
+</section>
+</main><footer>rescEU-Kit · Proyecto académico UF2406 · Compra simulada</footer>
+</body></html>

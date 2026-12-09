@@ -1,0 +1,16 @@
+:root{font-family:"Source Sans 3","Segoe UI",sans-serif;--fondo:#f4f5ef;--papel:#fff;--texto:#142d32;--sec:#38595b;--acento:#075a48;--borde:#839792;--suave:#e1eee6;--boton:#fff;--foco:#2059be;color-scheme:light}
+body.alto{--fondo:#000;--papel:#080808;--texto:#ffeb3b;--sec:#fff;--acento:#ffeb3b;--borde:#ffeb3b;--suave:#141414;--boton:#000;--foco:#00ffff;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding:1rem}body{margin:0;background:var(--fondo);color:var(--texto);line-height:1.55}
+header{background:var(--papel);border-bottom:1px solid var(--borde)}.barra,main,footer{max-width:70rem;margin:auto;padding:1rem clamp(1rem,4vw,3rem)}
+.barra,nav,.acciones{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}.barra{justify-content:space-between}
+a{color:var(--acento)}.marca{font-size:1.5rem;font-weight:800;text-decoration:none}.marca span{color:var(--acento)}
+section{padding:1.6rem 0;border-bottom:1px solid var(--borde)}h1,h2,h3{line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,4.6vw,4rem);max-width:17ch;margin:.4rem 0}h2{font-size:1.65rem}h3{margin:.5rem 0}
+.panel,.rejilla,fieldset{display:grid;gap:1rem}.panel{grid-template-columns:1.3fr 1fr}.rejilla{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+fieldset{grid-template-columns:1fr 1fr;margin:0;border:0;padding:0}legend{font-weight:bold;padding:0 0 .4rem}
+.resultado,article,#compra{padding:1.2rem;background:var(--papel);border:1px solid var(--borde);border-radius:.7rem}.resultado{background:var(--suave)}.resultado h2{margin-top:0}
+article{display:flex;flex-direction:column;align-items:flex-start}article p{margin:.25rem 0 .75rem}article button{margin-top:auto}
+label{display:grid;gap:.3rem;font-weight:600}.check{display:flex;align-items:center}.filtro{max-width:21rem;margin-bottom:1rem}
+input,button,select{font:inherit;color:var(--texto);background:var(--papel);border:1px solid var(--borde);border-radius:.35rem;padding:.55rem .7rem}input,select{min-width:0}button{cursor:pointer;font-weight:650}button:disabled{cursor:default;opacity:.65}.primario,article button{background:var(--acento);color:var(--boton)}
+:focus-visible{outline:3px solid var(--foco);outline-offset:3px}.salto{position:absolute;left:1rem;top:-6rem;background:var(--papel);padding:.7rem}.salto:focus{top:0}
+#compra{max-width:36rem}#compra button{margin-top:1rem}.acciones{margin:.6rem 0}.acciones input{width:5rem}.acciones label{display:flex;align-items:center}
+@media(max-width:650px){.panel{grid-template-columns:1fr}.barra{gap:.65rem}nav{gap:.75rem;order:3;width:100%}}

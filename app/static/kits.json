@@ -1,0 +1,6 @@
+[
+ {"id":"familiar","nombre":"Kit familiar 72h","categoria":"Familiar 72h","descripcion":"Provisiones y material básico para el hogar.","precio":12000,"stock":10},
+ {"id":"medico","nombre":"Botiquín de emergencia","categoria":"Médico/Trauma","descripcion":"Material de primeros auxilios organizado en un estuche.","precio":6500,"stock":8},
+ {"id":"blackout","nombre":"Kit para apagones","categoria":"Blackout energético","descripcion":"Iluminación portátil, radio y reserva de energía.","precio":8900,"stock":6},
+ {"id":"mochila","nombre":"Mochila de evacuación","categoria":"Mochila Go Bag","descripcion":"Equipo compacto para llevar lo esencial al salir.","precio":4900,"stock":12}
+]

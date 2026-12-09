@@ -1,4 +1,45 @@
-# rescEU-Kit · Día 1
+# rescEU-Kit
+
+Aplicación local de la evaluación E2 de UF2406. Permite calcular provisiones para el hogar, filtrar cuatro categorías de kits y simular una compra con stock real en SQLite. El ciudadano obtiene una ficha PDF. Protección Civil puede reservar el stock médico desde un panel local.
+
+## Puesta en marcha en Windows
+
+Se requiere Python 3.11 o 3.12. Para descargar la rama de trabajo en un equipo nuevo:
+
+```powershell
+git clone --branch develop https://github.com/MartinMilevVenelinova/resceu_kit_project.git
+cd resceu_kit_project
+```
+
+Desde la raíz del proyecto, crea un entorno virtual y arranca el servidor. Si ya existe el entorno, puedes empezar por la instalación de dependencias.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py
+```
+
+Abre [la aplicación local](http://127.0.0.1:8000). La consola muestra la clave temporal de [Protección Civil](http://127.0.0.1:8000/admin). Usa datos ficticios. El primer arranque carga cuatro artículos y los siguientes conservan los pedidos y existencias. Para detener el servidor, pulsa Ctrl+C.
+
+## Verificación
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v --cov=app --cov-report=term-missing tests
+.\.venv\Scripts\python.exe -m black --check app run.py
+.\.venv\Scripts\python.exe -m flake8 app run.py --max-line-length=88 --max-complexity=10 --statistics
+```
+
+## Documentación de la entrega
+
+- [Manual de usuario y mantenimiento](docs/manual.md)
+- [Autoevaluación, pruebas ejecutadas y trazabilidad final](docs/verificacion.md)
+- [ERS y matriz RTM](docs/ers_fase2.md)
+- Diagramas UML de [casos de uso](docs/uml/01_casos_de_uso.md), [clases](docs/uml/02_clases_dominio.md) y [checkout](docs/uml/03_secuencia_checkout.md)
+- [Tablero Kanban del Día 1](docs/tablero.md)
+
+**Autor de la práctica:** Martín. **Entorno:** servidor HTTP local de Python, HTML, CSS, JavaScript y SQLite.
+
+## Plan de trabajo acordado el Día 1
 Planificación de una plataforma para consultar y adquirir kits de emergencia de 72 horas. La entrega de UD1 reúne el plan de trabajo, el repositorio local y el [tablero Kanban](docs/tablero.md).
 
 ## Por qué Scrum
@@ -23,7 +64,10 @@ En `app/`, `models/` se reserva para los datos, `services/` para las reglas, `te
 
 `main` guarda las entregas estables y `develop` integra el trabajo del sprint. En el futuro, cada historia partirá de `develop` en una rama temporal. Por ejemplo, `feature/hu01-calculadora-72h` se integrará en `develop` tras revisarla y probarla. Al validar el incremento, se integrará en `main`.
 
-## Decisiones pendientes para FASE2
+## Discrepancias identificadas el Día 1
+
+La ERS del Día 2 fijó las decisiones de esta entrega: tres sprints, tres capas con SQLite, los cuatro RNF de la guía y la misma ración por persona para los tres grupos de edad. La tabla conserva las preguntas iniciales.
+
 | Tema | Referencia usada en el Día 1 | Cuestión que resolver |
 | --- | --- | --- |
 | Planificación | Tres sprints de la guía y del entregable | Contrastar el plan alternativo de cuatro sprints. |

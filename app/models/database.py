@@ -31,7 +31,14 @@ CREATE TABLE IF NOT EXISTS lineas(
 
 @contextmanager
 def conexion(ruta: Path) -> Iterator[sqlite3.Connection]:
-    """Abre SQLite y cierra la conexión incluso si falla la transacción."""
+    """Abre SQLite y cierra la conexión al salir del bloque.
+
+    Args:
+        ruta: Archivo SQLite local.
+
+    Yields:
+        Conexión con confirmación o reversión automática al salir del contexto.
+    """
     with closing(sqlite3.connect(ruta)) as db:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
@@ -40,7 +47,11 @@ def conexion(ruta: Path) -> Iterator[sqlite3.Connection]:
 
 
 def inicializar(ruta: Path) -> None:
-    """Crea las tablas y añade únicamente los artículos que faltan."""
+    """Prepara el almacén sin reponer el stock ya vendido.
+
+    Args:
+        ruta: Destino del esquema y de los cuatro artículos de muestra.
+    """
     ruta.parent.mkdir(parents=True, exist_ok=True)
     with conexion(ruta) as db:
         db.executescript(ESQUEMA)

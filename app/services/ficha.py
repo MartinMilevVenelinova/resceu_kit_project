@@ -11,7 +11,18 @@ from app.models.database import conexion
 
 
 def generar_ficha(ruta: Path, pedido: str) -> bytes:
-    """Genera un PDF de preparación familiar a partir de un pedido existente."""
+    """Genera la ficha de un pedido confirmado.
+
+    Args:
+        ruta: Base que contiene el pedido.
+        pedido: Identificador privado de descarga.
+
+    Returns:
+        PDF completo que se puede guardar y abrir sin conexión.
+
+    Raises:
+        LookupError: No existe un pedido con ese identificador.
+    """
     with conexion(ruta) as db:
         datos = db.execute("SELECT total FROM pedidos WHERE id=?", (pedido,)).fetchone()
         if datos is None:

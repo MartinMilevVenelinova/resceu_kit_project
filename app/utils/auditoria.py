@@ -10,7 +10,11 @@ COPIAS = 3
 
 
 def configurar_logger(carpeta: Path) -> None:
-    """Configura una sola pareja de handlers por proceso en el arranque."""
+    """Activa la auditoría en consola y archivo rotativo.
+
+    Args:
+        carpeta: Directorio donde se creará resceu_sistema.log.
+    """
     if LOGGER.handlers:
         return
     carpeta.mkdir(parents=True, exist_ok=True)

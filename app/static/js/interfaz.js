@@ -65,7 +65,9 @@ function verCatalogo() {
     boton.disabled = k.bloqueado || !k.stock;
     boton.setAttribute("aria-label", boton.textContent + ": " + k.nombre);
     boton.onclick = () => modificar(k.id, (carrito.get(k.id) || 0) + 1);
-    card.append(elemento("h3", k.nombre), elemento("p", k.descripcion),
+    const detalle = document.createElement("details");
+    detalle.append(elemento("summary", "Ficha del kit"), elemento("p", k.categoria + " · " + k.descripcion));
+    card.append(elemento("h3", k.nombre), detalle,
       elemento("p", euros(k.precio) + " sin IVA · " + k.stock + " disponibles"), boton);
     kits.append(card);
   }
@@ -82,11 +84,18 @@ function verCarrito() {
     const etiqueta = elemento("label", k.nombre);
     const input = document.createElement("input");
     Object.assign(input,{type:"number",min:"1",max:String(k.stock),value:String(cantidad)});
-    input.onchange = () => { if (!modificar(id,input.valueAsNumber)) input.value = String(cantidad); };
+    input.id = "cantidad-" + id;
+    input.onchange = () => {
+      if (modificar(id,input.valueAsNumber)) document.getElementById(input.id)?.focus();
+      else input.value = String(cantidad);
+    };
     etiqueta.append(input);
     const quitar = elemento("button","Quitar");
     quitar.setAttribute("aria-label","Quitar " + k.nombre);
-    quitar.onclick = () => modificar(id,0);
+    quitar.onclick = () => {
+      modificar(id,0);
+      (lineas.querySelector("input") || document.querySelector("#cat-" + id + " button"))?.focus();
+    };
     fila.append(etiqueta,quitar);
     lineas.append(fila);
     base += k.precio * cantidad;

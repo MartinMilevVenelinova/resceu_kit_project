@@ -10,7 +10,17 @@ MAX_DIAS = 365
 
 
 def calcular(datos: dict) -> dict:
-    """Devuelve litros, kilocalorías y botiquines para los grupos indicados."""
+    """Estima las provisiones con las reglas académicas de RF-01.
+
+    Args:
+        datos: Número de adultos, niños y mayores, además de los días de autonomía.
+
+    Returns:
+        Litros de agua, kilocalorías y botiquines recomendados.
+
+    Raises:
+        ValueError: Alguna entrada es inválida o el hogar está vacío.
+    """
     grupos = [datos.get(k, 0) for k in ("adultos", "ninos", "mayores")]
     dias = datos.get("dias", 3)
     if any(type(n) is not int or not 0 <= n <= MAX_GRUPO for n in grupos):

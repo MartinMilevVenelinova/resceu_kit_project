@@ -24,7 +24,15 @@ MAX_DIRECCION = 160
 
 
 def importes(base: int, familia: bool) -> tuple[int, int, int]:
-    """Calcula descuento, IVA y total en céntimos, redondeando al más cercano."""
+    """Calcula el total del ejercicio con redondeo comercial en céntimos.
+
+    Args:
+        base: Suma de los importes de las líneas antes de impuestos.
+        familia: Indica si corresponde el descuento de la práctica.
+
+    Returns:
+        Descuento, IVA sobre la base descontada y total final.
+    """
     mitad = POR_CIENTO // 2
     descuento = (base * DESCUENTO_FAMILIA + mitad) // POR_CIENTO if familia else 0
     neto = base - descuento
@@ -82,6 +90,10 @@ def procesar_compra(ruta: Path, cifrado: Fernet, datos: dict) -> dict:
 
     Returns:
         Identificador del pedido, total en céntimos y enlace de descarga.
+
+    Raises:
+        RescEUError: Rechazo de pago, dirección inválida, alerta o falta de stock.
+        ValueError: Carrito inválido o reintento con otros datos.
     """
     solicitud, lineas, familia, direccion = _validar(datos)
     # La dirección se compara descifrada en un reintento; su hash no se almacena.

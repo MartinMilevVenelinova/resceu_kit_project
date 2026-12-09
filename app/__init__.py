@@ -1,0 +1,1 @@
+"""Aplicación académica rescEU-Kit."""

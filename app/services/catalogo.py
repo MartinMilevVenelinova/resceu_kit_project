@@ -7,7 +7,15 @@ from app.models.kit import Categoria
 
 
 def catalogo(ruta: Path, categoria: str = "") -> list[dict]:
-    """Devuelve los artículos filtrados y la disponibilidad para venta civil."""
+    """Consulta el catálogo público.
+
+    Args:
+        ruta: Base de inventario.
+        categoria: Categoría exacta o cadena vacía para consultar todas.
+
+    Returns:
+        Artículos con precio en céntimos y stock disponible para venta individual.
+    """
     with conexion(ruta) as db:
         filas = db.execute(
             "SELECT id,nombre,categoria,descripcion,precio,bloqueado,"
@@ -19,7 +27,18 @@ def catalogo(ruta: Path, categoria: str = "") -> list[dict]:
 
 
 def activar_alerta(ruta: Path, kit: str, activa: bool) -> None:
-    """Reserva o libera las existencias de un kit médico seleccionado."""
+    """Reserva o libera existencias para Protección Civil.
+
+    Args:
+        ruta: Base de inventario.
+        kit: Identificador de un kit médico.
+        activa: True para bloquear la venta civil y False para liberarla.
+
+    Raises:
+        ValueError: La selección o el indicador de alerta son inválidos.
+    """
+    if not isinstance(kit, str):
+        raise ValueError("Identificador de kit inválido.")
     if type(activa) is not bool:
         raise ValueError("Indica si la alerta está activa.")
     with conexion(ruta) as db:

@@ -8,7 +8,17 @@ from app.models.database import conexion
 
 
 def cargar_clave(carpeta: Path) -> Fernet:
-    """Carga o crea la clave en un almacén independiente y transaccional."""
+    """Recupera la clave de un almacén local independiente.
+
+    Args:
+        carpeta: Directorio de datos de la instalación.
+
+    Returns:
+        Cifrador y descifrador para la dirección de entrega.
+
+    Raises:
+        RuntimeError: Existe una base de pedidos y se ha perdido su clave.
+    """
     carpeta.mkdir(parents=True, exist_ok=True)
     with conexion(carpeta / "direcciones.key") as llavero:
         llavero.execute("BEGIN IMMEDIATE")

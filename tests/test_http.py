@@ -24,7 +24,9 @@ class PruebasHTTP(TestCase):
             "solicitud": str(uuid4()),
         }
 
-    def post(self, ruta: str, datos: dict, clave: str = "") -> tuple[int, dict]:
+    def post(
+        self, ruta: str, datos: dict, clave: str = "", **cabeceras: str
+    ) -> tuple[int, dict]:
         body = json.dumps(datos).encode()
         env = {
             "PATH_INFO": ruta,
@@ -34,10 +36,45 @@ class PruebasHTTP(TestCase):
             "CONTENT_TYPE": "application/json",
             "CONTENT_LENGTH": str(len(body)),
             "wsgi.input": BytesIO(body),
+            **cabeceras,
         }
         estado = []
         salida = self.app(env, lambda status, headers: estado.append(status))
         return int(estado[0].split()[0]), json.loads(salida[0])
+
+    def test_dominio_publico_y_origen_https(self) -> None:
+        dominio = "resceu.example"
+        self.app = Aplicacion(Path(self.temporal.name), "local", dominio)
+        cabeceras = dict(HTTP_HOST=dominio, HTTP_ORIGIN="https://" + dominio)
+        ruta = "/api/calcular"
+        datos = {"adultos": 2, "ninos": 2, "mascotas": 1}
+        self.assertEqual(self.post(ruta, datos, **cabeceras)[1]["agua"], 40.5)
+        self.assertEqual(self.post(ruta, datos)[0], 403)
+        cabeceras["HTTP_ORIGIN"] = "https://otro.example"
+        self.assertEqual(self.post(ruta, datos, **cabeceras)[0], 403)
+
+    def test_alerta_zonal_en_checkout(self) -> None:
+        alerta = {"codigo_postal": "28001", "activa": True}
+        self.assertEqual(self.post("/api/alerta", alerta, "local")[0], 200)
+        ruta = "/api/checkout"
+        self.assertEqual(
+            self.post(ruta, dict(self.compra, codigo_postal="28001"))[0], 423
+        )
+        self.assertEqual(self.post(ruta, self.compra)[0], 423)
+        self.assertEqual(
+            self.post(ruta, dict(self.compra, codigo_postal="28002"))[0], 200
+        )
+
+    def test_emision_protegida_y_consulta_bono(self) -> None:
+        datos = {"direccion": self.compra["direccion"], "revisado": True}
+        ruta = "/api/bonos/emitir"
+        self.assertEqual(self.post(ruta, datos)[0], 403)
+        self.assertEqual(self.post(ruta, {**datos, "revisado": False}, "local")[0], 400)
+        status, respuesta = self.post(ruta, datos, "local")
+        self.assertEqual(status, 200)
+        self.assertEqual(
+            self.post("/api/bonos/comprobar", {**datos, **respuesta})[0], 200
+        )
 
     def test_denegacion_de_pago(self) -> None:
         with self.assertLogs("resceu", "WARNING"):

@@ -15,6 +15,8 @@ from app.exceptions.errores_resceu import (
     StockAgotadoError,
 )
 from app.models.database import conexion
+from app.services.bonos import comprobar
+from app.services.catalogo import validar_zona
 
 IVA = 21
 DESCUENTO_FAMILIA = 15
@@ -100,7 +102,11 @@ def procesar_compra(ruta: Path, cifrado: Fernet, datos: dict) -> dict:
     pago = datos.get("pago", "aceptado")
     if pago != "aceptado":
         raise PagoRechazadoError("Pago simulado rechazado.")
-    canon = json.dumps([lineas, familia], sort_keys=True).encode()
+    zona = datos.get("codigo_postal")
+    identidad = [lineas, familia]
+    if zona is not None:
+        identidad.append(validar_zona(zona))
+    canon = json.dumps(identidad, sort_keys=True).encode()
     huella = hashlib.sha256(canon).hexdigest()
     with conexion(ruta) as db:
         db.execute("BEGIN IMMEDIATE")
@@ -113,6 +119,16 @@ def procesar_compra(ruta: Path, cifrado: Fernet, datos: dict) -> dict:
                 raise ValueError("La solicitud ya corresponde a otro carrito.")
             pedido, total = anterior["id"], anterior["total"]
         else:
+            if db.execute(
+                "SELECT 1 FROM zonas_alerta WHERE codigo_postal=? OR ? IS NULL",
+                (zona, zona),
+            ).fetchone():
+                raise AlertaCatastrofeActivaError(
+                    "Alerta Roja de prueba. Verifica el código postal de entrega."
+                )
+            if familia:
+                bono = comprobar(db, cifrado, datos)
+                db.execute("DELETE FROM bonos_familia WHERE huella=?", (bono,))
             detalle = _reservar(db, lineas)
             base = sum(cantidad * precio for _, cantidad, precio in detalle)
             descuento, iva, total = importes(base, familia)

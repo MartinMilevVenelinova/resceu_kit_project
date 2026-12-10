@@ -1,5 +1,8 @@
 # rescEU-Kit
 
+La versión de entrega aplica el cálculo por perfiles del Entregable del Día 4. El ejemplo de dos adultos, dos niños y una mascota durante tres días da 40,5 L y 21.600 kcal. El criterio de publicación y las verificaciones están en [la revisión final](docs/verificacion.md).
+
+
 Aplicación local de la evaluación E2 de UF2406. Permite calcular provisiones para el hogar, filtrar cuatro categorías de kits y simular una compra con stock real en SQLite. El ciudadano obtiene una ficha PDF. Protección Civil puede reservar el stock médico desde un panel local.
 
 ## Puesta en marcha en Windows

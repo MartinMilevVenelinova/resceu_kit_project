@@ -1,4 +1,39 @@
-# Autoevaluación E2 · Revisión del 9 de diciembre de 2026
+# Verificación de la entrega E2 de rescEU-Kit
+
+## Criterio de publicación acordado el 10 de diciembre
+
+Los cuatro archivos titulados «Entregable» de rescEU-Kit concretan el tablero (Día 1), el modelo UML (Día 3), la interfaz y la calculadora (Día 4) y la compra transaccional en SQLite (Día 5). En los demás días se conserva la guía específica del proyecto. La calculadora utiliza las cantidades por perfil del entregable del Día 4. Dos adultos y dos niños con una mascota consumen, según la fórmula del ejercicio, 40,5 L y 21.600 kcal en tres días. Un lactante ya contabilizado entre los niños añade 3 L en ese periodo. El checkout comprueba las alertas por código postal y mantiene el bloqueo individual del kit médico. Los diagramas incluyen la reserva temporal y el despacho logístico como diseño de referencia.
+
+La versión candidata supera 27 pruebas con cobertura del 87 % del paquete app. Se comprobaron el caso de la calculadora en Python y JavaScript, el dominio y el origen HTTPS, y el bloqueo de la zona de prueba con HTTP 423. La revisión siguiente documenta el estado anterior a esta decisión.
+
+## Revisión del 10 de diciembre de 2026
+
+Se cotejaron los entregables y criterios de las ocho guías E2 con el repositorio local en `develop`. La carpeta del curso contiene 16 PDF (204 páginas). Ocho son guías diarias, cinco son manuales didácticos UD4–UD8 y tres aportan el entregable inicial, la especificación general y el catálogo INVEST/RTM. Los talleres y cuestionarios de los manuales sirven de apoyo. Para evaluar el ejercicio se ha seguido la rúbrica de las guías diarias, conforme al criterio registrado en la ERS del proyecto. Los documentos complementarios contienen escenarios diferentes que requieren una decisión si también se exigen literalmente.
+
+| Fase | Entregable y evidencia | Resultado de la revisión |
+| --- | --- | --- |
+| 1. Ciclo de vida | README, tablero y primeras revisiones Git | Justificación Scrum, tres sprints, cuatro columnas, ocho historias y tres tareas técnicas. Existen las ramas main y develop. |
+| 2. Requisitos | [ERS de la práctica](ers_fase2.md) | Cinco RF, cuatro RNF, tres historias INVEST con Gherkin y matriz de trazabilidad. El escenario de la guía da 36 L y 24.000 kcal para cuatro personas y tres días. |
+| 3. UML | [Diagramas](uml/) | Hay casos de uso con include y extend, clases con tipos y multiplicidades, y secuencia del checkout. Describen el alcance de la práctica con SQLite. |
+| 4. Interfaz | Calculadora, catálogo, fichas, carrito y selector de contraste | En Chromium, con ventanas de 390 y 1280 px, funcionaron el selector de contraste por teclado, la apertura de la ficha con Enter, el aviso de alta, el contador, la compra con Apple Pay ficticio, la descarga y el recálculo. Sin errores de ejecución de JavaScript en esos recorridos. Queda abierta la evaluación completa de WCAG 2.1 AA. |
+| 5. Calidad | Modelos, servicios y presentación | Black comprobó 21 archivos de aplicación, arranque y pruebas. Flake8 comprobó aplicación y arranque con línea máxima de 88 y complejidad máxima de 10, sin avisos. |
+| 6. Pruebas | Pytest con fixtures y cobertura | 24 pruebas superadas. Cobertura de sentencias del paquete app del 86 % (372 sentencias, 52 sin ejecutar). |
+| 7. Excepciones | Jerarquía de dominio y registro local | Se comprobaron entradas de los tres niveles requeridos en el fichero de log y la suite cubre rechazos y reversión del pedido. |
+| 8. Documentación | README, manual, dependencias, autoevaluación e historial | El manifiesto de dependencias sigue siendo el de la instalación limpia del 9 de diciembre. pip check terminó correctamente. El commit con el mensaje exigido existe en develop, pero las mejoras posteriores están en el árbol de trabajo. |
+
+**Rendimiento de la calculadora.** Se midió en Chrome local con perfil nuevo por ejecución, caché desactivada, ventana de 390 × 844 px, 150 ms de latencia y 750/250 kbit/s. El intervalo abarca desde el inicio de la navegación directa a `/#calculadora` hasta que aparecen el formulario y el primer resultado. Antes del ajuste se obtuvieron 1.279, 1.269 y 1.279 ms. Al anticipar la descarga del módulo de cálculo y diferir la imagen de portada, se obtuvieron 859, 833 y 826 ms. El objetivo de la guía es inferior a 1.200 ms. Estas mediciones corresponden al servidor local con red simulada.
+
+### Diferencias entre los materiales que afectan a la entrega
+
+| Materia | Guías y proyecto académico | Documentación complementaria |
+| --- | --- | --- |
+| Necesidades del hogar | Guía del Día 2, pág. 3. Cuatro convivientes durante tres días dan 36 L y 24.000 kcal. | Catálogo INVEST, págs. 2 y 4, y SRS, págs. 3 y 5. Hay perfiles de edad y mascotas. El MD de entrega del Día 4 añade lactantes. Incluso el catálogo, para dos adultos, un niño, un mayor y una mascota, da 36 L en el ejemplo, aunque su propia fórmula suma 40,5 L. |
+| Persistencia y alerta | Guía del Día 2, pág. 3. Transacción ACID en SQLite y reserva del kit médico. | SRS, págs. 2–5, y catálogo INVEST, págs. 2–5. PostgreSQL, bloqueo en Redis durante 15 minutos, alerta territorial y reasignación de inventario por zona. El proyecto implementa una alerta por kit. |
+| Entregas y uso sin conexión | Tres sprints en la guía y entregable del Día 1. El usuario puede guardar el PDF descargado. | El catálogo INVEST, pág. 5, organiza cuatro sprints y pide una PWA con calculadora y fichas disponibles sin conexión. La descarga de un PDF cubre solo parte de ese escenario. |
+
+**Estado de publicación.** La revisión local de `develop` indica que el último commit de entrega es `b1ddb7d`; `main` apunta al trabajo del Día 1. Las fotos y las mejoras posteriores todavía deben incorporarse a la revisión que se publique. Además, el servidor valida el host local y el origen HTTP. Un despliegue público requiere configurar expresamente el dominio HTTPS y verificar allí un pedido ficticio con almacenamiento persistente.
+
+## Evidencias de la versión del 9 de diciembre de 2026
 
 Los puntos de la segunda columna son los pesos de la guía del Día 8. La calificación corresponde al docente.
 

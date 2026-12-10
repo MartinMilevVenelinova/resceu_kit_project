@@ -1,5 +1,8 @@
 # rescEU-Kit · Especificación de requisitos del software
 
+La versión de entrega aplica el cálculo por perfiles del Entregable del Día 4. El ejemplo de dos adultos, dos niños y una mascota durante tres días da 40,5 L y 21.600 kcal. El criterio de publicación y las verificaciones están en [la revisión final](verificacion.md). El contenido de la ERS preliminar que sigue conserva el escenario inicial de planificación.
+
+
 **FASE 2 · Borrador para revisión.** La guía del Día 2 fija los requisitos y el cálculo de referencia. Se conservan los tres sprints del [plan Scrum](../README.md) y los identificadores de las ocho historias del [tablero](tablero.md).
 
 ## 1. Requisitos funcionales

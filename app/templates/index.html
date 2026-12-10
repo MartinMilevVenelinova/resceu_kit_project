@@ -4,41 +4,87 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>rescEU-Kit · Preparación de 72 horas</title>
+  <link rel="modulepreload" href="/static/js/calculadora.js">
   <link rel="stylesheet" href="/static/styles.css">
   <script type="module" src="/static/js/interfaz.js"></script>
 </head>
 <body>
 <a class="salto" href="#principal">Saltar al contenido</a>
-<header><div class="barra"><a class="marca" href="/">rescEU<span>-Kit</span></a>
-<nav aria-label="Principal"><a href="#calculadora">Calculadora</a><a href="#catalogo">Catálogo</a><a href="#pedido">Carrito</a></nav>
-<button id="contraste" type="button" aria-pressed="false">Alto contraste</button></div></header>
-<main id="principal" tabindex="-1">
-<section id="calculadora">
-  <h1>Prepara tu hogar para 72 horas</h1>
-  <p>Indica quién vive en casa para calcular las provisiones del ejercicio.</p>
+<header class="cabecera-tienda"><div class="barra"><a class="marca" href="#inicio"><b class="insignia" aria-hidden="true">✚</b> rescEU<span>-Kit</span></a>
+<nav aria-label="Principal"><a href="#catalogo">Kits</a><a href="#calculadora">Calculadora</a></nav>
+<button id="contraste" type="button" aria-pressed="false">Alto contraste</button>
+<a class="acceso-carrito" href="#/carrito" aria-label="Carrito vacío">
+  <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L21.5 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+  <span>Carrito</span><b id="contador" hidden>0</b>
+</a></div>
+<div class="aviso-carrito" id="aviso-carrito" hidden aria-hidden="true">
+  <img id="aviso-foto" width="46" height="46" alt="">
+  <div><strong id="aviso-titulo"></strong><small id="aviso-detalle"></small></div>
+</div></header>
+<main id="principal" tabindex="-1"><p id="error-catalogo" role="alert" hidden></p>
+<div data-vista="tienda">
+<section class="hero" aria-label="Kits destacados" aria-roledescription="carrusel">
+  <div class="hero-copy"><span class="categoria" id="hero-categoria">Familiar 72h</span>
+    <div id="diapositiva" aria-live="off"><h1 id="hero-nombre">Kit familiar 72h</h1><p id="hero-desc">Provisiones y material básico para el hogar.</p></div>
+    <ul class="contenido" id="hero-items"></ul>
+    <a class="cta" id="hero-link" href="#/kit/familiar">Ver este kit <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="hero-foto"><img id="hero-img" loading="lazy" src="/static/familiar.jpg" alt="Mochila familiar con agua, alimentos y linterna">
+    <div class="controles"><button id="rotacion" type="button" aria-label="Pausar carrusel">Ⅱ</button><button id="anterior" aria-label="Kit anterior">←</button><span id="pagina">1 / 4</span><button id="siguiente" aria-label="Kit siguiente">→</button></div>
+  </div>
+</section>
+<section id="catalogo"><h2>Elige tu kit</h2><p>Compara el contenido por unidad, consulta las cantidades y elige según lo que ya tienes en casa.</p>
+  <label class="filtro">Situación <select id="filtro"><option value="">Todas las situaciones</option></select></label>
+  <div id="kits" class="rejilla"></div>
+</section>
+</div>
+<div data-vista="plan" hidden><a class="volver" href="#catalogo">← Volver a los kits</a><section id="calculadora">
+  <h1>Calcula tus provisiones</h1>
+  <p>Indica cuántas personas hay en casa y para cuántos días quieres prepararte. Compara la estimación con lo que ya tienes.</p>
   <div class="panel">
     <form id="hogar"><fieldset><legend>Composición del hogar</legend>
       <label>Adultos<input name="adultos" type="number" min="0" max="999" step="1" value="2" required></label>
       <label>Niños<input name="ninos" type="number" min="0" max="999" step="1" value="1" required></label>
       <label>Mayores<input name="mayores" type="number" min="0" max="999" step="1" value="1" required></label>
+      <label>Mascotas<input name="mascotas" type="number" min="0" max="999" step="1" value="0" required></label>
+      <label>Lactantes incluidos en niños<input name="lactantes" type="number" min="0" max="999" step="1" value="0" required></label>
       <label>Días de autonomía<input name="dias" type="number" min="1" max="365" step="1" value="3" required></label>
     </fieldset></form>
-    <div class="resultado" aria-live="polite" aria-atomic="true"><h2>Provisiones estimadas</h2><p id="raciones"></p><a id="sugerencia" href="#cat-familiar">Ver kit familiar</a></div>
+    <div class="resultado" aria-live="polite" aria-atomic="true"><h2>Provisiones estimadas</h2><div id="raciones" class="medidas"></div><div id="comparativa"></div><a id="sugerencia" href="#/kit/familiar">Ver kit familiar</a></div>
   </div>
 </section>
-<section id="catalogo"><h2>Catálogo de kits</h2>
-  <label class="filtro">Categoría <select id="filtro"><option value="">Todas las categorías</option></select></label>
-  <div id="kits" class="rejilla"></div>
-</section>
-<section id="pedido"><h2>Tu carrito</h2><div id="lineas"></div>
+<section class="guia"><div><h2>Antes de comprar</h2><p>Revisa lo que ya tienes en casa.</p></div>
+<div><details><summary>Si vas a quedarte en casa</summary><p>Localiza tus reservas de agua y alimentos, una linterna y una radio a pilas. Comprueba qué funciona durante un corte de luz.</p></details>
+<details><summary>Si tienes que salir</summary><p>Deja la mochila en un lugar accesible. Revisa su contenido periódicamente y sigue las indicaciones de las autoridades.</p></details>
+<p class="fuentes">Guías públicas · <a href="https://www.georisques.gouv.fr/me-preparer-me-proteger/mon-kit-durgence-72h">Mochila de 72 horas (Francia)</a> · <a href="https://www.krisinformation.se/en/get-prepared/make-a-plan/power-cuts/">Apagones (Suecia)</a></p></div></section>
+</div>
+<div data-vista="producto" hidden><a class="volver" href="#catalogo">← Volver a los kits</a>
+<section id="producto" tabindex="-1" aria-label="Ficha de producto"></section></div>
+<div data-vista="carrito" hidden><a class="volver" href="#catalogo">← Seguir explorando los kits</a>
+<section id="pedido" tabindex="-1"><h1>Tu carrito</h1><p>Compra de demostración. Usa una dirección ficticia y los datos de pago de prueba.</p><div class="caja"><div class="resumen"><h3>Resumen del pedido</h3><div id="lineas"></div><div id="importe"></div></div>
   <form id="compra">
-    <label class="check"><input type="checkbox" name="familia"> Aplicar descuento de familia numerosa (15 %)</label>
-    <p id="importe"></p>
+
     <label>Dirección de entrega ficticia<input name="direccion" minlength="5" maxlength="160" placeholder="Calle de Ejemplo 10" required></label>
+    <label>Código postal de prueba<input name="codigo_postal" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="28001" required></label>
+    <details class="bonificacion"><summary>Descuento de familia numerosa · 15 %</summary>
+      <p>Introduce el bono de prueba que te haya entregado el gestor tras revisar el título vigente. Está asociado a tu dirección de entrega y se utiliza una sola vez.</p>
+      <label>Código del bono<input name="bono" maxlength="32" autocomplete="off" spellcheck="false"></label>
+      <button type="button" id="aplicar-bono">Comprobar bono</button>
+      <button type="button" id="quitar-bono" hidden>Retirar bono</button>
+      <p id="aviso-bono" role="status"></p></details>
+    <fieldset class="metodos"><legend>Método de pago de prueba</legend>
+      <label><input type="radio" name="metodo" value="tarjeta" checked> Tarjeta</label>
+      <label><input type="radio" name="metodo" value="apple"> Apple Pay</label></fieldset>
+    <div id="tarjeta" class="pago-demo"><p>Usa la tarjeta ficticia <strong>4242 4242 4242 4242</strong>.</p>
+      <label>Número de prueba<input id="demo-numero" autocomplete="off" inputmode="numeric" pattern="4242 ?4242 ?4242 ?4242" value="4242 4242 4242 4242" required maxlength="19" title="Usa 4242 4242 4242 4242"></label>
+      <div class="par"><label>Caducidad de prueba<input id="demo-fecha" autocomplete="off" pattern="12/30" value="12/30" maxlength="5" required title="Usa 12/30"></label>
+      <label>CVC de prueba<input id="demo-cvc" autocomplete="off" inputmode="numeric" pattern="123" value="123" maxlength="3" required title="Usa 123"></label></div></div>
+    <p id="apple" class="pago-demo" hidden>Apple Pay de demostración. Confirma la compra para simular la autorización de la cartera.</p>
     <label>Resultado del pago simulado<select name="pago"><option value="aceptado">Autorizado</option><option value="rechazado">Rechazado</option></select></label>
     <button class="primario" type="submit">Confirmar compra simulada</button>
-  </form>
-  <p id="estado" role="status"></p><a id="ficha" hidden>Descargar de nuevo la ficha PDF</a>
+  </form></div>
+  <p id="estado" role="status"></p><a id="ficha" hidden>Descargar factura de prueba y ficha PDF</a>
 </section>
-</main><footer>rescEU-Kit · Proyecto académico UF2406 · Compra simulada</footer>
+</div>
+<p id="anuncio" class="solo-lector" role="status"></p></main><footer>rescEU-Kit · Proyecto académico UF2406 · Compra simulada</footer>
 </body></html>

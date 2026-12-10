@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from app.main import Aplicacion
 from app.models.database import conexion
+from app.services.bonos import emitir
 from app.services.calculadora import calcular
 from app.services.catalogo import activar_alerta, catalogo
 from app.services.ficha import generar_ficha
@@ -37,8 +38,15 @@ class PruebasResceu(TestCase):
     def test_hogar_cuatro_personas(self) -> None:
         self.assertEqual(
             calcular(dict(adultos=2, ninos=1, mayores=1, dias=3)),
-            dict(agua=36, kcal=24000, botiquines=1),
+            dict(agua=36, kcal=22200, botiquines=1),
         )
+
+    def test_ejemplo_entregable_y_lactante(self) -> None:
+        hogar = dict(adultos=2, ninos=2, mascotas=1, dias=3)
+        self.assertEqual(calcular(hogar), dict(agua=40.5, kcal=21600, botiquines=1))
+        self.assertEqual(calcular({**hogar, "lactantes": 1})["agua"], 43.5)
+        with self.assertRaises(ValueError):
+            calcular({**hogar, "lactantes": 3})
 
     def test_calculadora_limites(self) -> None:
         for datos in ({}, {"adultos": -1}, {"adultos": 1, "dias": 0}):
@@ -53,7 +61,36 @@ class PruebasResceu(TestCase):
     def test_precio_y_descuento(self) -> None:
         self.assertEqual(importes(20000, True), (3000, 3570, 20570))
         self.assertEqual(importes(20000, False), (0, 4200, 24200))
-        self.assertEqual(self.comprar(familia=True)["total"], 24684)
+        codigo = emitir(self.ruta, self.app.cifrado, "Calle de Ejemplo 10")
+        solicitud = str(uuid4())
+        recibo = self.comprar(familia=True, bono=codigo, solicitud=solicitud)
+        self.assertEqual(recibo["total"], 24684)
+        self.assertEqual(
+            self.comprar(familia=True, bono=codigo, solicitud=solicitud), recibo
+        )
+        with self.assertRaises(ValueError):
+            self.comprar(familia=True, bono=codigo)
+
+    def test_descuento_exige_bono_vigente_del_hogar(self) -> None:
+        codigo = emitir(self.ruta, self.app.cifrado, "Calle de Ejemplo 10")
+        for cambios in (
+            {},
+            {"bono": "incorrecto"},
+            {"bono": codigo, "direccion": "Otro hogar 2"},
+        ):
+            with self.subTest(cambios=cambios), self.assertRaises(ValueError):
+                self.comprar(familia=True, **cambios)
+        with conexion(self.ruta) as db:
+            db.execute("UPDATE bonos_familia SET vence=0")
+        with self.assertRaises(ValueError):
+            self.comprar(familia=True, bono=codigo)
+        self.assertEqual(catalogo(self.ruta)[0]["stock"], 10)
+
+    def test_bono_se_conserva_si_falla_stock(self) -> None:
+        codigo = emitir(self.ruta, self.app.cifrado, "Calle de Ejemplo 10")
+        with self.assertRaises(ValueError):
+            self.comprar(familia=True, bono=codigo, lineas={"medico": 99})
+        self.assertEqual(self.comprar(familia=True, bono=codigo)["total"], 24684)
 
     def test_cantidad_invalida(self) -> None:
         for n in (False, 0, -1, 1.5):

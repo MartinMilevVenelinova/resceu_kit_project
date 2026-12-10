@@ -12,7 +12,7 @@ form.onsubmit = async e => {
   try {
     const r = await fetch("/api/alerta", {method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer " + form.elements.clave.value},
-      body:JSON.stringify({kit:form.elements.kit.value, activa:form.elements.accion.value === "activar"})});
+      body:JSON.stringify({...(form.elements.codigo_postal.value ? {codigo_postal: form.elements.codigo_postal.value} : {kit:form.elements.kit.value}), activa:form.elements.accion.value === "activar"})});
     const datos = await r.json();
     if (!r.ok) throw new Error(datos.error);
     await cargar();
@@ -20,3 +20,22 @@ form.onsubmit = async e => {
   } catch (error) { estado.textContent = error.message; }
 };
 cargar().catch(error => { estado.textContent = error.message; });
+
+const emision = document.querySelector("#emitir");
+emision.onsubmit = async event => {
+  event.preventDefault();
+  const salida = document.querySelector("#bono-emitido");
+  const boton = emision.querySelector("button");
+  boton.disabled = true;
+  salida.textContent = "";
+  try {
+    const r = await fetch("/api/bonos/emitir", {method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer " + emision.elements.clave.value},
+      body:JSON.stringify({direccion:emision.elements.direccion.value, revisado:emision.elements.revisado.checked})});
+    const datos = await r.json();
+    if (!r.ok) throw new Error(datos.error);
+    salida.textContent = "Código para el hogar: " + datos.bono;
+    emision.reset();
+  } catch (error) { salida.textContent = error.message; }
+  finally { boton.disabled = false; }
+};

@@ -9,9 +9,10 @@ from wsgiref.simple_server import WSGIRequestHandler, make_server
 from wsgiref.types import StartResponse, WSGIEnvironment
 
 from app.exceptions.errores_resceu import RescEUError
-from app.models.database import inicializar
+from app.models.database import conexion, inicializar
+from app.services.bonos import comprobar, emitir
 from app.services.calculadora import calcular
-from app.services.catalogo import activar_alerta, catalogo
+from app.services.catalogo import activar_alerta, actualizar_zona, catalogo
 from app.services.ficha import generar_ficha
 from app.services.pedidos import procesar_compra
 from app.services.privacidad import cargar_clave
@@ -30,6 +31,8 @@ ASSETS = {
     "/static/js/calculadora.js": ("static/js/calculadora.js", "text/javascript"),
     "/static/js/admin.js": ("static/js/admin.js", "text/javascript"),
 }
+for kit in ("familiar", "medico", "blackout", "mochila"):
+    ASSETS[f"/static/{kit}.jpg"] = (f"static/{kit}.jpg", "image/jpeg")
 Respuesta = tuple[HTTPStatus, str, bytes]
 
 
@@ -52,11 +55,14 @@ def _leer(env: WSGIEnvironment) -> dict:
 class Aplicacion:
     """Conecta las vistas del ejercicio con una base y una clave locales."""
 
-    def __init__(self, instancia: Path, clave_admin: str) -> None:
+    def __init__(
+        self, instancia: Path, clave_admin: str, dominio_publico: str = ""
+    ) -> None:
         """Prepara el almacén local sin reiniciar el stock existente."""
         self.cifrado = cargar_clave(instancia)
         self.ruta = instancia / "resceu.db"
         self.clave_admin = clave_admin
+        self.dominio_publico = dominio_publico.lower()
         inicializar(self.ruta)
 
     def _get(self, ruta: str, env: WSGIEnvironment) -> Respuesta:
@@ -73,23 +79,39 @@ class Aplicacion:
 
     def _post(self, ruta: str, env: WSGIEnvironment) -> Respuesta:
         origen = env.get("HTTP_ORIGIN")
-        if origen and origen != "http://" + env.get("HTTP_HOST", ""):
+        host = env.get("HTTP_HOST", "").lower()
+        esquema = "https" if self.dominio_publico else "http"
+        if origen and origen != f"{esquema}://{host}":
             return _json({"error": "Origen no autorizado."}, HTTPStatus.FORBIDDEN)
         datos = _leer(env)
         if ruta == "/api/calcular":
             return _json(calcular(datos))
-        if ruta == "/api/pedidos":
+        if ruta in {"/api/pedidos", "/api/checkout"}:
             recibo = procesar_compra(self.ruta, self.cifrado, datos)
             LOGGER.info("Compra confirmada. Total en céntimos: %d", recibo["total"])
             return _json(recibo)
-        if ruta == "/api/alerta":
+        if ruta == "/api/bonos/comprobar":
+            with conexion(self.ruta) as db:
+                comprobar(db, self.cifrado, datos)
+            return _json({"valido": True})
+        if ruta in {"/api/alerta", "/api/bonos/emitir"}:
             token = env.get("HTTP_AUTHORIZATION", "")
             correcto = secrets.compare_digest(
                 token.encode(), ("Bearer " + self.clave_admin).encode()
             )
             if not correcto:
                 return _json({"error": "Clave incorrecta."}, HTTPStatus.FORBIDDEN)
-            activar_alerta(self.ruta, datos.get("kit", ""), datos.get("activa"))
+            if ruta == "/api/bonos/emitir":
+                if datos.get("revisado") is not True:
+                    raise ValueError(
+                        "Confirma la revisión del título ficticio vigente."
+                    )
+                codigo = emitir(self.ruta, self.cifrado, datos.get("direccion"))
+                return _json({"bono": codigo})
+            if "codigo_postal" in datos:
+                actualizar_zona(self.ruta, datos["codigo_postal"], datos.get("activa"))
+            else:
+                activar_alerta(self.ruta, datos.get("kit", ""), datos.get("activa"))
             LOGGER.info("Actualización de Alerta Roja. Activa: %s", datos["activa"])
             return _json({"ok": True})
         return _json({"error": "Ruta desconocida."}, HTTPStatus.NOT_FOUND)
@@ -98,7 +120,13 @@ class Aplicacion:
         """Devuelve una respuesta HTTP con un mensaje comprensible ante errores."""
         ruta = env["PATH_INFO"]
         try:
-            if env.get("HTTP_HOST", "").split(":")[0] not in {"localhost", "127.0.0.1"}:
+            host = env.get("HTTP_HOST", "").lower()
+            permitido = (
+                host == self.dominio_publico
+                if self.dominio_publico
+                else host.partition(":")[0] in {"localhost", "127.0.0.1"}
+            )
+            if not permitido:
                 resultado = _json(
                     {"error": "Host no autorizado."}, HTTPStatus.FORBIDDEN
                 )

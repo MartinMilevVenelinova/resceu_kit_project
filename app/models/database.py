@@ -10,6 +10,10 @@ from app.models.kit import Categoria, KitEmergencia
 
 SEMILLA = Path(__file__).resolve().parents[1] / "static" / "kits.json"
 ESQUEMA = """
+CREATE TABLE IF NOT EXISTS zonas_alerta(codigo_postal TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS bonos_familia(
+    huella TEXT PRIMARY KEY, destino BLOB NOT NULL, vence INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS kits(
     id TEXT PRIMARY KEY, nombre TEXT NOT NULL, categoria TEXT NOT NULL,
     descripcion TEXT NOT NULL, precio INTEGER NOT NULL CHECK(precio >= 0),

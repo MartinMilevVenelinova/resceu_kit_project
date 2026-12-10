@@ -2,16 +2,22 @@
 
 ## Calcular las provisiones
 
-Abre la aplicación desde la dirección que aparece al ejecutar `run.py`. En **Composición del hogar**, introduce adultos, niños, mayores y días. La estimación cambia al escribir. Con 2 adultos, 1 niño, 1 mayor y 3 días aparecen **36 L, 24.000 kcal y 1 botiquín**. La fórmula acordada para el ejercicio asigna 3 L y 2.000 kcal por persona y día. Si dejas el hogar vacío, el formulario pide corregirlo.
+Abre la aplicación desde la dirección que aparece al ejecutar `run.py`. En **Composición del hogar**, introduce adultos, niños (incluidos los lactantes), mayores, mascotas y días. En el caso del entregable del Día 4, dos adultos, dos niños y una mascota durante tres días dan **40,5 L, 21.600 kcal y 1 botiquín**. Cada lactante añade un litro diario al agua del grupo. Si dejas el hogar vacío, el formulario pide corregirlo.
 
 ## Buscar un kit y hacer un pedido
 
 1. Sigue la recomendación de la calculadora o abre **Catálogo**. El filtro permite ver, por ejemplo, solo los kits médicos. La ficha de cada artículo se puede abrir con el teclado.
-2. Pulsa **Añadir al carrito**. En **Tu carrito** puedes cambiar las unidades o quitar un artículo. Los precios del catálogo son sin IVA. El carrito muestra la base, el descuento del 15 % si marcas familia numerosa, el IVA del ejercicio (21 %) y el total.
-3. Introduce una dirección ficticia. Con **Autorizado** y **Confirmar compra simulada**, se registra el pedido y se inicia la descarga. El enlace **Descargar de nuevo la ficha PDF** permite recuperarla en esa misma pantalla. Guárdala para consultar el plan familiar sin conexión.
+2. Pulsa **Añadir al carrito**. En **Tu carrito** puedes cambiar las unidades o quitar un artículo. Los precios del catálogo incluyen IVA. El carrito muestra la base, el descuento del 15 % si validas un bono de familia numerosa, el IVA del ejercicio (21 %) y el total.
+3. Introduce una dirección y un código postal ficticios. El gestor puede activar la Alerta Roja para ese código postal desde el panel. Con **Autorizado** y **Confirmar compra simulada**, se registra el pedido y se inicia la descarga. El enlace **Descargar factura de prueba y ficha PDF** permite recuperarla en esa misma pantalla. Guárdala para consultar el plan familiar sin conexión.
 4. Para ensayar un rechazo, elige **Rechazado**. El carrito queda disponible para corregir y reintentar. Si cambió el inventario antes de confirmar, la vista muestra el motivo y actualiza la disponibilidad.
 
-**Ejemplo de precio.** Dos kits familiares de 120,00 € suman 240,00 €. El descuento de familia numerosa es 36,00 €. Sobre los 204,00 € restantes se añaden 42,84 € de IVA. El total simulado es **246,84 €**.
+El carrusel cambia de kit cada diez segundos. Puedes pausarlo con el control situado junto a las flechas. Con movimiento reducido empieza en modo manual.
+
+**Cómo probar el descuento.** En el panel local, el gestor confirma la revisión del título ficticio vigente y emite un bono para la dirección de entrega de prueba. En el carrito, introduce esa dirección y el código, y pulsa **Comprobar bono**. Es válido durante 24 horas y se consume al confirmar un único pedido. Cambiar la dirección exige volver a comprobarlo. Se puede retirar para comprar sin descuento.
+
+**Contenido y cobertura.** Desde el catálogo, «Ver contenido y cantidades» abre una ficha por producto. La ficha familiar detalla seis botellas de 1,5 L y el desglose de las 6.000 kcal de demostración. La calculadora compara el agua y la energía con el contenido del carrito y contabiliza el botiquín por separado. El icono de la cabecera abre la página del pedido. El carrito y la última composición válida del hogar se conservan al recargar la misma pestaña.
+
+**Ejemplo de precio.** Dos kits familiares de 120,00 € antes de IVA suman 240,00 €. El descuento de familia numerosa es 36,00 €. Sobre los 204,00 € restantes se añaden 42,84 € de IVA. El total simulado es **246,84 €**.
 
 ## Teclado, móvil y alto contraste
 

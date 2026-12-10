@@ -6,6 +6,27 @@ from app.models.database import conexion
 from app.models.kit import Categoria
 
 
+def validar_zona(codigo: object) -> str:
+    """Valida un código postal de cinco dígitos para la simulación."""
+    if not isinstance(codigo, str) or not (
+        len(codigo) == 5 and codigo.isascii() and codigo.isdecimal()
+    ):
+        raise ValueError("Indica un código postal de cinco cifras.")
+    return codigo
+
+
+def actualizar_zona(ruta: Path, codigo: object, activa: object) -> None:
+    """Actualiza el bloqueo de entregas en el código postal indicado."""
+    zona = validar_zona(codigo)
+    if type(activa) is not bool:
+        raise ValueError("Indica si la alerta está activa.")
+    with conexion(ruta) as db:
+        if activa:
+            db.execute("INSERT OR IGNORE INTO zonas_alerta VALUES(?)", (zona,))
+        else:
+            db.execute("DELETE FROM zonas_alerta WHERE codigo_postal=?", (zona,))
+
+
 def catalogo(ruta: Path, categoria: str = "") -> list[dict]:
     """Consulta el catálogo público.
 

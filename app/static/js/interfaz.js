@@ -90,7 +90,6 @@ const kits = document.querySelector("#kits");
 const filtro = document.querySelector("#filtro");
 const compra = document.querySelector("#compra");
 const estado = document.querySelector("#estado");
-const ficha = document.querySelector("#ficha");
 const carrito = new Map();
 const euros = centimos => ((centimos || 0) / 100).toLocaleString("es-ES", {style:"currency", currency:"EUR"});
 const contenido = {
@@ -545,17 +544,9 @@ compra.onsubmit = async e => {
     ocultarAviso();
     carrito.clear();
     guardarCarrito();
-    solicitud = null;
-    compra.reset();
-    invalidarBono();
-    mostrarMetodo();
-    ficha.href = recibo.ficha;
-    ficha.download = "ficha-resiliencia.pdf";
-    ficha.hidden = false;
-    ficha.click();
-    estado.textContent = "Pedido confirmado. Total: " + euros(recibo.total) + ".";
-  } catch (error) { estado.textContent = error.message || "No se pudo confirmar el pedido."; }
-  finally {
+    location.replace("/pedido/" + encodeURIComponent(recibo.pedido) + "#descargar");
+  } catch (error) {
+    estado.textContent = error.message || "No se pudo confirmar el pedido.";
     enviando = false;
     document.querySelector("main").inert = false;
     verCarrito();

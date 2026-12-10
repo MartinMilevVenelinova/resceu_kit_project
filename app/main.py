@@ -8,6 +8,7 @@ from urllib.parse import parse_qs
 from wsgiref.simple_server import WSGIRequestHandler, make_server
 from wsgiref.types import StartResponse, WSGIEnvironment
 
+from app.confirmacion import mostrar_confirmacion
 from app.exceptions.errores_resceu import RescEUError
 from app.models.database import conexion, inicializar
 from app.services.bonos import comprobar, emitir
@@ -75,6 +76,12 @@ class Aplicacion:
         if ruta.startswith("/ficha/"):
             pdf = generar_ficha(self.ruta, ruta.removeprefix("/ficha/"))
             return HTTPStatus.OK, "application/pdf", pdf
+        if ruta.startswith("/pedido/"):
+            return (
+                HTTPStatus.OK,
+                HTML,
+                mostrar_confirmacion(self.ruta, ruta.removeprefix("/pedido/")),
+            )
         return _json({"error": "Ruta desconocida."}, HTTPStatus.NOT_FOUND)
 
     def _post(self, ruta: str, env: WSGIEnvironment) -> Respuesta:

@@ -82,6 +82,29 @@ class PruebasHTTP(TestCase):
         self.assertEqual(status, 409)
         self.assertEqual(catalogo(self.app.ruta, "Médico/Trauma")[0]["stock"], 8)
 
+    def test_confirmacion_muestra_el_pedido_guardado(self) -> None:
+        _, recibo = self.post(
+            "/api/pedidos", {**self.compra, "lineas": {"familiar": 2}}
+        )
+        env = {
+            "PATH_INFO": "/pedido/" + recibo["pedido"],
+            "HTTP_HOST": "127.0.0.1",
+            "REQUEST_METHOD": "GET",
+        }
+        estados = []
+        html = self.app(env, lambda estado, _: estados.append(estado))[0].decode()
+        self.assertEqual(estados, ["200 OK"])
+        for texto in (
+            "Kit familiar 72h",
+            "<td>2</td>",
+            "240,00 €",
+            "50,40 €",
+            "290,40 €",
+            recibo["ficha"],
+        ):
+            self.assertIn(texto, html)
+        self.assertNotIn("El carrito está vacío", html)
+
     def test_panel_requiere_clave_y_devuelve_423(self) -> None:
         datos = {"kit": "medico", "activa": True}
         self.assertEqual(self.post("/api/alerta", datos)[0], 403)

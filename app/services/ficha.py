@@ -11,19 +11,8 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 from app.models.database import conexion
 
 
-def generar_ficha(ruta: Path, pedido: str) -> bytes:
-    """Genera la ficha de un pedido confirmado.
-
-    Args:
-        ruta: Base que contiene el pedido.
-        pedido: Identificador privado de descarga.
-
-    Returns:
-        PDF completo que se puede guardar y abrir sin conexión.
-
-    Raises:
-        LookupError: No existe un pedido con ese identificador.
-    """
+def leer_resumen(ruta: Path, pedido: str) -> tuple[dict, list[dict]]:
+    """Lee los importes y precios registrados al confirmar el pedido."""
     with conexion(ruta) as db:
         datos = db.execute(
             "SELECT base, descuento, iva, total FROM pedidos WHERE id=?", (pedido,)
@@ -36,6 +25,12 @@ def generar_ficha(ruta: Path, pedido: str) -> bytes:
             "WHERE pedido=? ORDER BY k.nombre",
             (pedido,),
         ).fetchall()
+    return dict(datos), [dict(linea) for linea in lineas]
+
+
+def generar_ficha(ruta: Path, pedido: str) -> bytes:
+    """Genera la factura y la ficha PDF a partir del pedido confirmado."""
+    datos, lineas = leer_resumen(ruta, pedido)
     destino = BytesIO()
     estilos = getSampleStyleSheet()
     cuerpo = [

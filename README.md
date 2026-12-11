@@ -1,5 +1,15 @@
 # rescEU-Kit
 
+Aplicación de la evaluación E2 de UF2406 para calcular provisiones, comparar cuatro kits de emergencia y simular una compra con factura PDF.
+
+**[Abrir la aplicación publicada](https://martinmilevvene.pythonanywhere.com/)** · **[Leer el README de la entrega completa](https://github.com/MartinMilevVenelinova/resceu_kit_project/blob/develop/README.md)**
+
+El código de la web y las instrucciones de instalación están en la [rama develop](https://github.com/MartinMilevVenelinova/resceu_kit_project/tree/develop). Allí puedes consultar también el [manual de usuario](https://github.com/MartinMilevVenelinova/resceu_kit_project/blob/develop/docs/manual.md) y los [resultados de las pruebas](https://github.com/MartinMilevVenelinova/resceu_kit_project/blob/develop/docs/verificacion.md).
+
+## Planificación original del Día 1
+
+Planificación de una plataforma para consultar y adquirir kits de emergencia de 72 horas. La entrega de UD1 reúne el plan de trabajo, el repositorio local y el [tablero Kanban](docs/tablero.md).
+
 Aplicación de la evaluación E2 de UF2406 para estimar provisiones de un hogar, comparar cuatro kits de emergencia y hacer una compra simulada. Cada pedido confirmado descuenta existencias en SQLite y dispone de un resumen y una factura PDF que se pueden volver a abrir.
 
 **[Abrir la aplicación publicada en PythonAnywhere](https://martinmilevvene.pythonanywhere.com/)** · [Calculadora](https://martinmilevvene.pythonanywhere.com/#calculadora) · [Catálogo](https://martinmilevvene.pythonanywhere.com/#catalogo)

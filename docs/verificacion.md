@@ -1,5 +1,27 @@
 # Verificación de la entrega E2 de rescEU-Kit
 
+## Revisión multiusuario del 11 de diciembre de 2026
+
+Se probó el código de la web publicada (`fb8e7bc`) con cinco nuevos casos de integración. La suite local completa pasó **33 pruebas** con un **91 % de cobertura de sentencias en `app/`** (425 sentencias, 39 sin ejecutar). Black comprobó 24 archivos. Flake8 y `pip check` terminaron sin incidencias. Las cifras de las secciones posteriores pertenecen a revisiones anteriores.
+
+| Escenario | Resultado observado |
+| --- | --- |
+| Doce compradores solicitan un botiquín cada uno con ocho disponibles | Ocho pedidos confirmados, cuatro rechazos por stock y cero unidades restantes. |
+| Doce envíos simultáneos de la misma compra | Los doce recibieron la misma referencia. Se registraron un pedido, una línea y una unidad vendida. |
+| Doce compras diferentes intentan canjear el mismo bono válido | Un único pedido con derecho al descuento. Los otros once recibieron el rechazo del bono. |
+| Dos pedidos y reinicio del servidor sobre la misma base | Cada enlace recuperó sus artículos, importe y PDF. Las dos referencias eran distintas y el stock se conservó. |
+| El gestor activa una alerta después de que dos hogares consulten el catálogo | Se bloqueó el pedido del código postal afectado. El del código vecino se confirmó. Tras liberar la zona se pudo completar también la primera compra. |
+
+Los tres escenarios concurrentes se repitieron cinco veces adicionales con bases nuevas (180 solicitudes de compra). En cada ronda se cotejaron las respuestas HTTP con las filas de pedidos, las unidades vendidas y las existencias en SQLite. El comando para reproducir los cinco casos es `python -m pytest -v tests/test_multiusuario.py`.
+
+**Recorridos en navegador.** Se ejecutó el mismo flujo con Chrome y WebKit, en cada caso con tres sesiones aisladas (dos compradores y un gestor), ventanas de compra de 1280 y 390 píxeles y datos temporales. Se probaron las cuatro fichas con sus imágenes, filtro, calculadora, contraste persistente, pausa por movimiento reducido, contador, aviso de alta y conservación del carrito tras recargar. En Chrome también se verificaron el avance a los diez segundos y la pausa manual con el reloj de prueba del navegador.
+
+- Un hogar validó un bono para dos kits familiares. Al cambiar la dirección el total pasó de **246,84 €** a **290,40 €**. Al restaurar la dirección y validar el bono, el resumen y el PDF recogieron **240,00 €** de base, **36,00 €** de descuento y **42,84 €** de IVA. La tarjeta ficticia exigió los campos de prueba.
+- Otro hogar intentó usar ese bono con su propia dirección y recibió un rechazo. Comprobados un pago denegado y una alerta postal, terminó la compra de una mochila con Apple Pay simulado por **59,29 €**. Los dos PDF descargados contenían la referencia, artículo e importe correspondientes. Al recargar cada recibo se conservó el total y al volver al carrito estaba vacío.
+- Ambas ejecuciones terminaron sin excepciones de JavaScript. Firefox y Edge no llegaron a abrirse en el entorno de prueba. WebKit se ejecutó en Windows. Queda pendiente la comprobación en dispositivos iOS y la auditoría completa de accesibilidad.
+
+**Web pública.** Se comprobaron la portada, el panel, el catálogo de cuatro kits, el filtro médico y la calculadora con el ejemplo de 40,5 L y 21.600 kcal. Se compararon el CSS, los tres módulos JavaScript y las cuatro imágenes publicados con la copia probada. Las compras, las alertas, el consumo de bonos y las pruebas concurrentes se ejecutaron con bases temporales locales. El alcance es funcional y no constituye una medición de la capacidad del alojamiento.
+
 ## Criterio de publicación acordado el 10 de diciembre
 
 Los cuatro archivos titulados «Entregable» de rescEU-Kit concretan el tablero (Día 1), el modelo UML (Día 3), la interfaz y la calculadora (Día 4) y la compra transaccional en SQLite (Día 5). En los demás días se conserva la guía específica del proyecto. La calculadora utiliza las cantidades por perfil del entregable del Día 4. Dos adultos y dos niños con una mascota consumen, según la fórmula del ejercicio, 40,5 L y 21.600 kcal en tres días. Un lactante ya contabilizado entre los niños añade 3 L en ese periodo. El checkout comprueba las alertas por código postal y mantiene el bloqueo individual del kit médico. Los diagramas incluyen la reserva temporal y el despacho logístico como diseño de referencia.

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Pedido confirmado · rescEU-Kit</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+<script>try {document.body.classList.toggle("alto",localStorage.getItem("alto")==="1")} catch {}</script>
+<a class="salto" href="#principal">Saltar al contenido</a>
+<header class="cabecera-tienda"><div class="barra"><a class="marca" href="/"><b class="insignia" aria-hidden="true">✚</b> rescEU<span>-Kit</span></a>
+<nav aria-label="Principal"><a href="/#catalogo">Kits</a><a href="/#calculadora">Calculadora</a></nav><a class="acceso-carrito" href="/#/carrito">Ver carrito</a></div></header>
+<main id="principal"><section>
+<a class="volver" href="/#catalogo">← Seguir explorando los kits</a>
+<h1>Pedido confirmado</h1><p>Compra simulada · Referencia <span>$pedido</span></p>
+<div class="resumen"><h2>Resumen del pedido</h2>
+<table class="inventario"><thead><tr><th scope="col">Artículo</th><th scope="col">Uds.</th><th scope="col">Precio sin IVA</th><th scope="col">Importe sin IVA</th></tr></thead><tbody>$filas</tbody></table>
+<div id="importe"><p><span>Subtotal sin IVA</span><strong>$base</strong></p><p><span>Descuento</span><strong>$descuento</strong></p><p><span>IVA (21 %)</span><strong>$iva</strong></p><p><span>Total confirmado</span><strong>$total</strong></p></div></div>
+<p><a id="factura" href="/ficha/$pedido" download="ficha-resiliencia.pdf">Descargar factura de prueba y ficha PDF</a></p>
+</section></main><footer>rescEU-Kit · Proyecto académico UF2406 · Compra simulada</footer>
+<script>
+if (location.hash === "#descargar") {
+  history.replaceState(null, "", location.pathname);
+  document.querySelector("#factura").click();
+}
+</script></body></html>

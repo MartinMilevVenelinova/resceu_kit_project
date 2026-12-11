@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protección Civil · rescEU-Kit</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body class="admin"><header><div class="barra"><a class="marca" href="/"><b class="insignia">✚</b> rescEU<span>-Kit</span></a><span>Protección Civil</span></div></header><main><a href="/">Volver al catálogo</a><h1>Alerta Roja</h1>
+<p>Reserva el stock del kit médico para Protección Civil o vuelve a habilitar su venta.</p>
+<form id="alerta"><label>Clave del gestor<input name="clave" type="password" required autocomplete="off"></label>
+<label>Kit médico<select name="kit" required></select></label>
+<label>Código postal de alerta (opcional)<input name="codigo_postal" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" aria-describedby="ayuda-zona"></label><p id="ayuda-zona">Con código postal, el cambio afecta a todos los pedidos de esa zona. Si lo dejas vacío, afecta al kit médico seleccionado.</p>
+<label>Acción<select name="accion"><option value="activar">Reservar para Protección Civil</option><option value="liberar">Liberar para venta individual</option></select></label>
+<button class="primario" type="submit">Aplicar cambio</button></form>
+<p id="estado" role="status"></p>
+<section><h2>Bonos de familia numerosa</h2>
+<p>Comprueba el título vigente del hogar ficticio y entrega el código a su titular. Cada bono sirve para un pedido durante 24 horas.</p>
+<form id="emitir"><label>Clave del gestor<input name="clave" type="password" required autocomplete="off"></label>
+<label>Dirección de entrega ficticia del hogar<input name="direccion" minlength="5" maxlength="160" required></label>
+<label class="check"><input name="revisado" type="checkbox" required> He revisado la acreditación ficticia vigente.</label>
+<button class="primario">Emitir bono de prueba</button></form><p id="bono-emitido" role="status"></p></section></main><script type="module" src="/static/js/admin.js"></script></body></html>

@@ -36,6 +36,7 @@ def emitir(ruta: Path, cifrado: Fernet, direccion: object) -> str:
     destino = cifrado.encrypt(_destino(direccion))
     codigo = secrets.token_hex(8).upper()
     with conexion(ruta) as db:
+        db.execute("DELETE FROM bonos_familia WHERE vence<=?", (int(time.time()),))
         db.execute(
             "INSERT INTO bonos_familia VALUES(?, ?, ?)",
             (

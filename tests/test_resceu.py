@@ -38,8 +38,16 @@ class PruebasResceu(TestCase):
     def test_hogar_cuatro_personas(self) -> None:
         self.assertEqual(
             calcular(dict(adultos=2, ninos=1, mayores=1, dias=3)),
-            dict(agua=36, kcal=22200, botiquines=1),
+            dict(agua=36, kcal=24000, botiquines=1),
         )
+
+    def test_perfiles_opcionales_y_compatibilidad(self) -> None:
+        hogar = dict(adultos=2, ninos=1, mayores=1)
+        self.assertEqual(calcular(dict(hogar, perfiles=True))["kcal"], 22200)
+        extras = dict(hogar, mascotas=1, lactantes=1, perfiles=False)
+        self.assertEqual(calcular(extras), dict(agua=43.5, kcal=24000, botiquines=1))
+        with self.assertRaises(ValueError):
+            calcular(dict(hogar, perfiles="no"))
 
     def test_ejemplo_entregable_y_lactante(self) -> None:
         hogar = dict(adultos=2, ninos=2, mascotas=1, dias=3)

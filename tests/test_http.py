@@ -49,6 +49,11 @@ class PruebasHTTP(TestCase):
         ruta = "/api/calcular"
         datos = {"adultos": 2, "ninos": 2, "mascotas": 1}
         self.assertEqual(self.post(ruta, datos, **cabeceras)[1]["agua"], 40.5)
+        ejemplo = dict(adultos=2, ninos=1, mayores=1, dias=3)
+        self.assertEqual(
+            self.post(ruta, ejemplo, **cabeceras)[1],
+            dict(agua=36, kcal=24000, botiquines=1),
+        )
         self.assertEqual(self.post(ruta, datos)[0], 403)
         cabeceras["HTTP_ORIGIN"] = "https://otro.example"
         self.assertEqual(self.post(ruta, datos, **cabeceras)[0], 403)
@@ -129,3 +134,47 @@ class PruebasHTTP(TestCase):
         self.assertNotIn("diagnostico_sintetico", respuesta["error"])
         self.assertIn("diagnostico_sintetico", str(registro.output))
         self.assertNotIn(self.compra["direccion"], str(registro.output))
+
+    def test_inventario_y_envio_prioritario(self) -> None:
+        ruta = "/api/inventario"
+        envio = dict(
+            kit="familiar", cantidad=3, codigo_postal="28001", solicitud=str(uuid4())
+        )
+        for privada in (ruta, "/api/despachos"):
+            self.assertEqual(self.post(privada, envio)[0], 403)
+        self.assertEqual(self.post("/api/despachos", envio, "local")[0], 400)
+        alerta = dict(kit="familiar", activa=True)
+        self.assertEqual(self.post("/api/alerta", alerta, "local")[0], 200)
+        self.assertEqual(catalogo(self.app.ruta)[0]["stock"], 0)
+        civil = dict(self.compra, lineas={"familiar": 1})
+        self.assertEqual(self.post("/api/checkout", civil)[0], 423)
+        for _ in range(2):
+            self.assertEqual(self.post("/api/despachos", envio, "local")[0], 200)
+        distinto = dict(envio, cantidad=2)
+        self.assertEqual(self.post("/api/despachos", distinto, "local")[0], 400)
+        resumen = self.post(ruta, {}, "local")[1]
+        self.assertEqual(len(resumen["despachos"]), 1)
+        self.assertEqual(resumen["kits"][0]["stock"], 7)
+        self.assertEqual(
+            self.post("/api/alerta", dict(alerta, activa=False), "local")[0], 200
+        )
+        self.assertEqual(catalogo(self.app.ruta)[0]["stock"], 7)
+
+    def test_despacho_rechaza_exceso_y_datos_invalidos(self) -> None:
+        self.post("/api/alerta", dict(kit="medico", activa=True), "local")
+        datos = dict(
+            kit="medico", cantidad=9, codigo_postal="28001", solicitud=str(uuid4())
+        )
+        self.assertEqual(self.post("/api/despachos", datos, "local")[0], 409)
+        for cambio in (
+            dict(cantidad=False),
+            dict(cantidad=-1),
+            dict(codigo_postal="X"),
+            dict(solicitud="X"),
+        ):
+            self.assertEqual(
+                self.post("/api/despachos", {**datos, **cambio}, "local")[0], 400
+            )
+        resumen = self.post("/api/inventario", {}, "local")[1]
+        self.assertEqual(resumen["despachos"], [])
+        self.assertEqual(resumen["kits"][1]["stock"], 8)

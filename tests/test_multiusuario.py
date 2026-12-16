@@ -164,3 +164,23 @@ def test_alerta_zonal_durante_dos_carritos_abiertos(tmp_path):
                 db.execute("SELECT stock FROM kits WHERE id='medico'").fetchone()[0]
                 == 6
             )
+
+
+def test_despachos_sobre_la_misma_reserva(tmp_path):
+    with servir(tmp_path) as puerto:
+        datos = dict(kit="blackout", activa=True)
+        assert peticion(puerto, "/api/alerta", datos, gestor=True)[0] == 200
+        inicio = Barrier(2)
+
+        def enviar(zona):
+            envio = dict(
+                kit="blackout", cantidad=5, solicitud=str(uuid4()), codigo_postal=zona
+            )
+            inicio.wait(timeout=10)
+            return peticion(puerto, "/api/despachos", envio, gestor=True)[0]
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            assert sorted(pool.map(enviar, ["28001", "28002"])) == [200, 409]
+        estado, resumen = peticion(puerto, "/api/inventario", {}, gestor=True)
+        assert estado == 200 and len(resumen["despachos"]) == 1
+        assert resumen["kits"][2]["stock"] == 1

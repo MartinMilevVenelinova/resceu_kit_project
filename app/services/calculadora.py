@@ -17,7 +17,8 @@ def calcular(datos: dict) -> dict:
     """Estima las provisiones con las reglas académicas de RF-01.
 
     Args:
-        datos: Número de adultos, niños y mayores, además de los días de autonomía.
+        datos: Adultos, niños, mayores y días. Con «perfiles» se aplica
+            el reparto por edades del Día 4. Mascotas y lactantes añaden agua.
 
     Returns:
         Litros de agua, kilocalorías y botiquines recomendados.
@@ -38,6 +39,12 @@ def calcular(datos: dict) -> dict:
     personas = adultos + ninos + mayores
     if not personas or type(dias) is not int or not 1 <= dias <= MAX_DIAS:
         raise ValueError("Indica al menos una persona y un periodo válido.")
+    perfiles = datos.get("perfiles", bool(mascotas or lactantes))
+    if type(perfiles) is not bool:
+        raise ValueError("Indica si quieres el cálculo por edades.")
+    kcal_dia = personas * KCAL_ADULTO
+    if perfiles:
+        kcal_dia = adultos * KCAL_ADULTO + ninos * KCAL_NINO + mayores * KCAL_MAYOR
     return {
         "agua": dias
         * (
@@ -45,7 +52,6 @@ def calcular(datos: dict) -> dict:
             + mascotas * LITROS_MASCOTA
             + lactantes * EXTRA_LACTANTE
         ),
-        "kcal": dias
-        * (adultos * KCAL_ADULTO + ninos * KCAL_NINO + mayores * KCAL_MAYOR),
+        "kcal": dias * kcal_dia,
         "botiquines": ceil(personas / PERSONAS_BOTIQUIN),
     }

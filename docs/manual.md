@@ -2,13 +2,21 @@
 
 ## Calcular las provisiones
 
-Abre la aplicación desde la dirección que aparece al ejecutar `run.py`. En **Composición del hogar**, introduce adultos, niños (incluidos los lactantes), mayores, mascotas y días. En el caso del entregable del Día 4, dos adultos, dos niños y una mascota durante tres días dan **40,5 L, 21.600 kcal y 1 botiquín**. Cada lactante añade un litro diario al agua del grupo. Si dejas el hogar vacío, el formulario pide corregirlo.
+Abre [la calculadora](https://martinmilevvene.pythonanywhere.com/#calculadora) o elige **Calculadora** en la tienda local. Introduce adultos, niños, mayores y días. Hay dos criterios de energía.
+
+| Criterio | Ejemplo de tres días | Agua | Energía |
+| --- | --- | ---: | ---: |
+| General, predeterminado del examen | Dos adultos, un niño y un mayor | 36 L | 24.000 kcal |
+| Por edades | Dos adultos, un niño y un mayor | 36 L | 22.200 kcal |
+| Por edades, ejemplo del Día 4 | Dos adultos, dos niños y una mascota | 40,5 L | 21.600 kcal |
+
+En ambos modos los lactantes se cuentan dentro de los niños. Cada lactante añade un litro diario y cada mascota, 1,5 litros diarios. El cálculo es una estimación académica. Si recuperas un hogar de la versión anterior, se conserva su cálculo por edades. Selecciona **General** para aplicar las cantidades del examen.
 
 ## Buscar un kit y hacer un pedido
 
 1. Sigue la recomendación de la calculadora o abre **Catálogo**. El filtro permite ver, por ejemplo, solo los kits médicos. La ficha de cada artículo se puede abrir con el teclado.
 2. Pulsa **Añadir al carrito**. En **Tu carrito** puedes cambiar las unidades o quitar un artículo. Los precios del catálogo incluyen IVA. El carrito muestra la base, el descuento del 15 % si validas un bono de familia numerosa, el IVA del ejercicio (21 %) y el total.
-3. Introduce una dirección y un código postal ficticios. El gestor puede activar la Alerta Roja para ese código postal desde el panel. Con **Autorizado** y **Confirmar compra simulada**, se registra el pedido y se inicia la descarga. El enlace **Descargar factura de prueba y ficha PDF** permite recuperarla en esa misma pantalla. Guárdala para consultar el plan familiar sin conexión.
+3. Introduce una dirección y un código postal ficticios. El gestor puede activar la Alerta Roja para ese código postal desde el panel. Con **Autorizado** y **Confirmar compra simulada**, se registra el pedido y se inicia la descarga. El enlace **Descargar factura y plan familiar de 72 horas (PDF)** permite recuperarla en esa misma pantalla. La primera página contiene la factura y la segunda permite anotar contactos, un punto de encuentro y la fecha de revisión del kit.
 4. Para ensayar un rechazo, elige **Rechazado**. El carrito queda disponible para corregir y reintentar. Si cambió el inventario antes de confirmar, la vista muestra el motivo y actualiza la disponibilidad.
 
 El carrusel cambia de kit cada diez segundos. Puedes pausarlo con el control situado junto a las flechas. Con movimiento reducido empieza en modo manual.
@@ -25,7 +33,18 @@ Pulsa Tab al abrir la página para usar **Saltar al contenido**. Con Tab recorre
 
 ## Reservar inventario para Protección Civil
 
-Abre `/admin` en la misma dirección del servidor. Introduce la clave temporal que aparece en la consola al arrancar. Selecciona el kit médico y **Reservar para Protección Civil**. La venta individual de ese kit queda bloqueada, incluidas las compras que ya lo tenían en el carrito. **Liberar para venta individual** devuelve a la venta sus unidades. La clave cambia al reiniciar el servidor y la reserva se conserva en SQLite.
+1. Abre [el panel local](http://127.0.0.1:8000/admin). Introduce la clave de la consola y pulsa **Consultar inventario**. Verás unidades en venta, unidades reservadas y las zonas con entregas suspendidas.
+2. En **Alerta Roja**, elige el ámbito de kit y **Activar alerta**. Pulsa **Aplicar cambio**. La reserva bloquea la venta individual del kit seleccionado, incluso si ya estaba en un carrito. El ámbito de zona suspende las entregas civiles al código postal indicado.
+3. En **Envío prioritario**, elige un kit reservado, la cantidad y el código postal. **Registrar envío simulado** descuenta existencias y añade una fila al historial. Por ejemplo, reservar seis kits y enviar dos deja cuatro en reserva.
+4. Selecciona el mismo ámbito y **Desactivar alerta** para liberar las unidades restantes o reabrir la zona. Pulsa **Actualizar inventario** para ver cambios de otros gestores. Termina con **Cerrar sesión**.
+
+La clave local cambia al reiniciar. En el despliegue, el gestor configura su propia clave privada en el servidor. Las reservas se conservan en SQLite.
+
+## Privacidad de la demostración
+
+Usa direcciones ficticias. Los números de tarjeta se validan en el navegador. La dirección del pedido se cifra y el código postal civil interviene en la comprobación de alertas y en la huella de la solicitud. Los destinos de los despachos simulados quedan en el historial del gestor. Un bono caducado ya no se puede usar y se depura al emitir otro. Conserva en privado el enlace del recibo, que permite descargar la ficha.
+
+En el pie de la tienda, **Privacidad y datos del navegador** permite borrar el hogar y el carrito de la pestaña, las preferencias de contraste y los datos del formulario. Para retirar los datos de una instalación de prueba, el responsable debe gestionar por separado el almacén, las copias y los registros del servidor.
 
 ## Mantenimiento local
 

@@ -1,56 +1,53 @@
-# Día 3 · Secuencia del checkout
-
-El tiempo avanza de arriba abajo. Cada bloque `alt` muestra posibles resultados de una decisión. La vista recibe el carrito, el servicio de pedidos coordina las comprobaciones de inventario y la pasarela simula el pago. El servicio de fichas interviene después de confirmar el pedido.
+# Secuencia de compra · rescEU-Kit
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    actor C as Ciudadano
-    participant V as Vista de checkout
-    participant S as Servicio de pedidos e inventario
-    participant P as Pasarela simulada
-    participant F as Servicio de fichas PDF
-
-    C->>V: Confirmar compra del carrito
-    V->>S: Validar cantidades, disponibilidad y bloqueo por alerta
-    alt El carrito contiene un kit médico bloqueado
-        S-->>V: Venta individual bloqueada
-        V-->>C: Informar del bloqueo y detener la compra
-    else Stock insuficiente para alguna línea
-        S-->>V: Indicar kit y cantidad disponible
-        V-->>C: Solicitar ajuste del carrito
-    else Venta permitida y stock suficiente
-        S-->>V: Devolver el total calculado
-        V->>P: Solicitar autorización de pago simulada
-        alt Pago rechazado
-            P-->>V: Autorización denegada
-            V-->>C: Informar del rechazo
-        else Pago autorizado
-            P-->>V: Autorización simulada concedida
-            V->>S: Confirmar pedido con esa autorización
-            S->>S: Iniciar transacción de escritura en SQLite
-            S->>S: Revalidar alerta y stock de todas las líneas
-            alt La venta sigue permitida y todas las escrituras tienen éxito
-                S->>S: Descontar unidades y guardar pedido y líneas
-                S->>S: Confirmar la transacción
-                S-->>V: Pedido confirmado con su identificador
-                V->>F: Generar ficha de resiliencia del pedido
-                F-->>V: Entregar documento PDF
-                V-->>C: Mostrar confirmación e iniciar descarga
-            else Nueva alerta, falta de stock o fallo de escritura
-                S->>S: Revertir la transacción completa
-                S-->>V: Devolver el motivo del rechazo
-                V-->>C: Informar de que el pedido no se ha confirmado
+    actor C as Comprador
+    participant V as Navegador
+    participant H as Aplicación HTTP
+    participant S as Servicio de pedidos
+    participant D as SQLite
+    C->>V: Confirmar selección y pago simulado
+    V->>H: POST /api/pedidos con solicitud única
+    H->>S: Validar carrito, dirección y pago
+    alt Entrada inválida o pago rechazado
+        S-->>H: Error de validación o pago
+        H-->>V: 400 o 409, conservar carrito
+    else Pago autorizado
+        S->>D: BEGIN IMMEDIATE y buscar solicitud
+        alt Solicitud ya registrada
+            D-->>S: Pedido anterior
+            S-->>H: Misma referencia o error por datos distintos
+        else Solicitud nueva
+            S->>D: Verificar zona, bono, bloqueo y unidades
+            alt Alerta, bono inválido, stock insuficiente o fallo
+                S->>D: ROLLBACK
+                S-->>H: Error de negocio o técnico
+            else Operación válida
+                S->>D: Descontar stock y guardar pedido y líneas
+                S->>D: COMMIT
+                S-->>H: Referencia y total
             end
+        end
+        H-->>V: Recibo o motivo de rechazo
+        opt Pedido confirmado
+            V->>V: Vaciar carrito y abrir recibo
+            V->>H: GET /pedido/{id}
+            H->>D: Leer precios y cantidades registrados
+            H-->>V: Resumen de compra
+            V->>H: GET /ficha/{id}
+            H->>D: Leer el mismo pedido
+            H-->>V: Factura y guía familiar en PDF
+            V-->>C: Mostrar resumen y descargar PDF
         end
     end
 ```
 
-**Por qué se comprueban dos veces las existencias.** Si dos personas intentan comprar la última unidad, ambas pueden verla disponible al abrir el checkout. La comprobación dentro de la transacción usa el stock vigente. Tras confirmarse el primer pedido, el segundo encontrará cero unidades. Si falla la escritura de cualquiera de sus líneas, se revierten todos los cambios de ese intento.
+Una alerta activa devuelve 423 y la falta de existencias devuelve 409. En la transacción se revierte también cualquier descuento de stock o canje de bono previo al fallo. Recargar el resumen permite consultar la referencia sin volver a confirmar la compra.
 
-El recorrido enlaza carrito y checkout (RF-03), bloqueo de kits médicos seleccionados (RF-04), ficha PDF tras la confirmación (RF-05) e integridad transaccional (RNF-03). La autorización representa el pago simulado de la [ERS](../ers_fase2.md).
+## Anexo histórico del Día 3
 
-## Modelo de referencia del entregable del Día 3
+El siguiente modelo conserva el diseño conceptual de la fase inicial. La versión evaluable está representada arriba. La reserva temporal con TTL, los proveedores, los ámbitos territoriales adicionales y la pasarela externa son alternativas de aquel diseño.
 
 La reserva temporal de 15 minutos y el despacho masivo forman parte del diseño de referencia. La compra simulada confirma las existencias en la transacción SQLite.
 

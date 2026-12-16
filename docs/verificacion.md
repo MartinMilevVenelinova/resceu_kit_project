@@ -1,5 +1,31 @@
 # Verificación de la entrega E2 de rescEU-Kit
 
+## Verificación del caso práctico 1 · 16 de diciembre de 2026
+
+La matriz vigente está en [la especificación final](ers_fase2.md). Los apartados históricos registran versiones anteriores. El criterio general del examen fija 3 L y 2.000 kcal por persona y día. La variante por edades se selecciona expresamente en la interfaz.
+
+| Bloque de la rúbrica | Evidencia actual |
+| --- | --- |
+| Ingeniería y requisitos (15) | [Scrum](../README.md), [tablero](tablero.md), ocho historias con Gherkin, cinco RF y cuatro RNF enlazados con sus componentes y pruebas. |
+| UML (15) | [Casos de uso](uml/01_casos_de_uso.md), [clases](uml/02_clases_dominio.md) y [secuencia](uml/03_secuencia_checkout.md). Cada anexo identifica el modelo inicial. |
+| Interfaz (20) | Chrome, calculadora, cuatro kits, compra de cinco unidades con bono, recibo y PDF por 455,63 €. En el panel se reservaron seis kits de apagón, se despacharon tres y se liberó el resto. |
+| Calidad (15) | Black y Flake8 sobre aplicación, pruebas y arranque, con límite de 88 columnas y complejidad 10. |
+| Pruebas (15) | 37 casos de pytest superados. Cobertura de sentencias de Python en `app/` del 92 %. Se verificaron también 648 combinaciones de cálculo entre Python y JavaScript, incluidas entradas inválidas. |
+| Excepciones y registros (10) | Rechazo de pago, alerta, contacto y stock. Se verificaron INFO, WARNING y ERROR con un fallo inducido en un almacén temporal y se revisó que la dirección de prueba quedara fuera del registro. |
+| Documentación (10) | [README](../README.md), [manual](manual.md), instalación, comandos de verificación, descripción de módulos y docstrings. |
+
+### Comprobaciones complementarias
+
+- **RNF-01.** Chrome local con perfil nuevo por ejecución, caché desactivada, ancho de 390 px, latencia de 150 ms y 750/250 kbit/s. Desde la navegación directa a `/#calculadora` hasta el primer resultado visible se midieron 849, 857 y 880 ms. El objetivo es inferior a 1.200 ms. El alojamiento público tiene su propia latencia.
+- **RNF-02.** En Chrome se recorrieron el enlace de salto, el contraste y la ficha mediante teclado. Se verificó la ausencia de desplazamiento horizontal de página a 320, 390, 768 y 1280 px. La revisión de axe-core con reglas WCAG 2.0 y 2.1 A/AA terminó sin infracciones detectadas en los estados revisados de portada, alto contraste, ficha, calculadora, carrito, recibo y gestión. Queda abierta la evaluación manual completa con tecnologías de apoyo.
+- **RNF-03.** Además de las compras simultáneas, dos despachos de cinco unidades compitieron por seis reservadas. Uno obtuvo HTTP 200 y otro 409. Quedó una unidad, con un único registro de envío.
+- **RNF-04.** Dirección cifrada, datos de tarjeta locales, clave del gestor en memoria, retirada de datos de la pestaña, enlaces de pedido privados y cabecera de referencia restringida. Se usan exclusivamente datos ficticios. El ejercicio documenta controles técnicos, sin certificación jurídica de RGPD.
+- **RF-05.** Se abrió el PDF generado tras el pago y se contrastaron el total y las dos páginas. La guía incluye lista de material, contactos, punto de encuentro y revisión de reservas.
+
+Los comandos reproducibles de la suite figuran en el README. Las mediciones de navegador y la lectura del PDF se realizaron por separado, en una instancia desechable.
+
+## Historial de verificaciones
+
 ## Revisión multiusuario del 11 de diciembre de 2026
 
 Se probó el código de la web publicada (`fb8e7bc`) con cinco nuevos casos de integración. La suite local completa pasó **33 pruebas** con un **91 % de cobertura de sentencias en `app/`** (425 sentencias, 39 sin ejecutar). Black comprobó 24 archivos. Flake8 y `pip check` terminaron sin incidencias. Las cifras de las secciones posteriores pertenecen a revisiones anteriores.

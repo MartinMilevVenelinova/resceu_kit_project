@@ -1,9 +1,6 @@
 # rescEU-Kit · Especificación de requisitos del software
 
-La versión de entrega aplica el cálculo por perfiles del Entregable del Día 4. El ejemplo de dos adultos, dos niños y una mascota durante tres días da 40,5 L y 21.600 kcal. El criterio de publicación y las verificaciones están en [la revisión final](verificacion.md). El contenido de la ERS preliminar que sigue conserva el escenario inicial de planificación.
-
-
-**FASE 2 · Borrador para revisión.** La guía del Día 2 fija los requisitos y el cálculo de referencia. Se conservan los tres sprints del [plan Scrum](../README.md) y los identificadores de las ocho historias del [tablero](tablero.md).
+**Especificación final del caso práctico 1 · UF2406 E2.** Se aplican los requisitos de las páginas 1 y 2 del examen. El [plan Scrum](../README.md) y el [tablero inicial](tablero.md) conservan la estimación de las ocho historias.
 
 ## 1. Requisitos funcionales
 
@@ -12,14 +9,14 @@ La versión de entrega aplica el cálculo por perfiles del Entregable del Día 4
 | RF-01 · Calculadora de 72 horas | El ciudadano podrá introducir la composición de su hogar y los días de autonomía. Para el ejercicio, el sistema calculará 3 litros de agua y 2.000 kcal por persona y día y recomendará un kit familiar. | Con 4 personas y 3 días, la pantalla deberá mostrar 36 L y 24.000 kcal, junto con el precio del kit recomendado y la opción de añadirlo al carrito. | HU-01 |
 | RF-02 · Catálogo | El ciudadano podrá consultar los kits agrupados en cuatro categorías. | El catálogo deberá mostrar Kit 72h Familiar, Kit Médico/Trauma, Kit Blackout Energético y Mochila de Evacuación Rápida (Go Bag). Al elegir una categoría se podrán consultar sus kits. | HU-02 |
 | RF-03 · Carrito y checkout | El comprador podrá añadir kits, modificar cantidades y confirmar un pedido simulado. El sistema comprobará las existencias al cambiar la cantidad y antes de confirmar el pedido. | Con 1 unidad disponible, un intento de comprar 2 deberá indicar stock insuficiente. Si hay existencias para la cantidad solicitada, la confirmación deberá descontar esa cantidad una sola vez. | HU-04, HU-05 |
-| RF-04 · Bloqueo por Alerta Roja | Protección Civil podrá bloquear la venta individual de los kits médicos seleccionados y reservar sus existencias para envíos prioritarios. | Con la Alerta Roja aplicada a un kit médico que tiene stock, un comprador no podrá confirmar su compra. Las unidades bloqueadas seguirán reservadas para Protección Civil. | HU-07 |
+| RF-04 · Bloqueo por Alerta Roja | Protección Civil podrá bloquear la venta de cualquier kit, reservar sus existencias y registrar despachos prioritarios simulados. También podrá suspender entregas civiles por código postal. | Con la Alerta Roja aplicada a un kit médico que tiene stock, un comprador no podrá confirmar su compra. Las unidades bloqueadas seguirán reservadas para Protección Civil. | HU-07 |
 | RF-05 · Ficha de emergencia | Al completar un pedido, el sistema facilitará al comprador la descarga automática de una Ficha de Resiliencia en PDF con consejos de supervivencia familiar para 72 horas. | Tras confirmar un pedido, el comprador deberá recibir un PDF que pueda abrir y consultar sin conexión. | HU-06 |
 
-Los cálculos de RF-01 siguen el escenario de la guía del Día 2 (pág. 3). Las variantes por edad y mascota del catálogo y de la especificación de referencia quedan fuera de ese escenario.
+Los cálculos de RF-01 siguen el escenario de la guía del Día 2 (pág. 3). El criterio general de la prueba E2 es el predeterminado. El modo opcional por edades del Día 4 aplica 2.000, 1.600 y 1.800 kcal diarias a adultos, niños y mayores. En ambos modos cada mascota añade 1,5 L al día y cada lactante, ya incluido en niños, añade 1 L. La API admite el indicador booleano `perfiles`. Por compatibilidad, si se omite y llegan mascotas o lactantes en cantidad positiva, se aplica el cálculo del Día 4. La interfaz envía su elección al módulo de cálculo local.
 
 ## 2. Requisitos no funcionales
 
-Estos requisitos describen condiciones de calidad que deberá cumplir la aplicación. La clasificación FURPS+ y los identificadores siguen la guía del Día 2 (pág. 3). La última columna propone comprobaciones para cuando exista la aplicación.
+Estos requisitos describen condiciones de calidad que deberá cumplir la aplicación. La clasificación FURPS+ y los identificadores siguen la guía del Día 2 (pág. 3). La última columna define el criterio de verificación.
 
 | ID | Categoría FURPS+ | Condición de aceptación | Comprobación prevista |
 | --- | --- | --- | --- |
@@ -30,7 +27,7 @@ Estos requisitos describen condiciones de calidad que deberá cumplir la aplicac
 
 ## 3. Historias de usuario y criterios de aceptación
 
-Se desarrollan las tres historias del Sprint 1 con el texto y la estimación del tablero. Los escenarios describen resultados esperados para su futura validación.
+Cada historia incluye un resultado observable. Los puntos de historia (PH) corresponden a la estimación del tablero.
 
 ### HU-01 · Calculadora de 72 horas · 5 PH
 
@@ -72,22 +69,84 @@ Escenario: Consultar un kit con teclado en modo de alto contraste
   Y el foco es visible en cada control recorrido
 ~~~
 
-**Revisión INVEST.** La calculadora puede evaluarse con un hogar de ejemplo, el catálogo con kits de muestra y la accesibilidad con una vista de prueba. Esto permite revisar cada historia de manera independiente. El diseño de los controles es negociable. El valor para el usuario figura en la cláusula «para» de cada historia. El tablero estima su esfuerzo en 5, 3 y 2 PH. Cada escenario acota una tarea pequeña y establece un resultado observable. El recorrido de HU-03 comprueba parte de RNF-02; la revisión completa de WCAG 2.1 AA queda prevista en la sección 2.
+
+### HU-04 · Cantidades del carrito · 5 PH
+
+**Como** comprador, **quiero** modificar y quitar unidades antes de pagar **para** conocer el importe de mi selección.
+
+~~~gherkin
+Escenario: Recalcular dos unidades y respetar las existencias
+  Dado que quedan dos kits familiares de 120,00 euros antes de IVA
+  Y tengo una unidad en el carrito sin bono
+  Cuando cambio la cantidad a dos
+  Entonces el contador indica dos y el total es 290,40 euros
+  Cuando intento cambiar la cantidad a tres
+  Entonces se mantienen dos unidades y aparece el aviso de stock
+~~~
+
+### HU-05 · Confirmación atómica · 8 PH
+
+**Como** comprador, **quiero** que el servidor confirme mi pedido una sola vez **para** evitar duplicados cuando se interrumpe la conexión.
+
+~~~gherkin
+Escenario: Recuperar la respuesta de una compra ya confirmada
+  Dado que se ha confirmado la última unidad de un kit
+  Cuando reenvío la misma solicitud con los mismos datos
+  Entonces recibo la referencia y el total originales
+  Y la base conserva un pedido y cero unidades disponibles
+~~~
+
+### HU-06 · Guía imprimible · 3 PH
+
+**Como** integrante del hogar, **quiero** guardar mi factura y plan familiar **para** consultarlos sin conexión.
+
+~~~gherkin
+Escenario: Obtener la ficha tras una compra
+  Dado que he introducido una dirección ficticia y un pago autorizado
+  Cuando se confirma mi pedido
+  Entonces se inicia la descarga del PDF con factura y plan familiar
+  Y al recargar el recibo puedo volver a descargarlo con el mismo importe
+~~~
+
+### HU-07 · Prioridad de Protección Civil · 5 PH
+
+**Como** gestor de Protección Civil, **quiero** reservar un kit y registrar su envío prioritario **para** disponer de existencias durante una alerta.
+
+~~~gherkin
+Escenario: Despachar parte del inventario reservado
+  Dado que el gestor ha reservado seis kits para apagones
+  Cuando un ciudadano intenta confirmar una unidad
+  Entonces la compra se rechaza con HTTP 423
+  Cuando el gestor despacha dos unidades y desactiva la alerta
+  Entonces quedan cuatro unidades disponibles para venta individual
+~~~
+
+### HU-08 · Privacidad y auditoría · 3 PH
+
+**Como** responsable de la aplicación, **quiero** proteger las direcciones y registrar incidencias **para** investigar errores sin exponer los datos del hogar.
+
+~~~gherkin
+Escenario: Proteger los datos de una compra
+  Dado un pedido confirmado con una dirección ficticia
+  Cuando consulto el registro del pedido en SQLite
+  Entonces la dirección está cifrada y se recupera con su clave
+  Y el registro de la compra contiene el total y omite la dirección
+~~~
+
+**Criterio INVEST.** Cada historia se puede probar con un catálogo o pedido de muestra independiente. La presentación de los controles es negociable. El beneficiario y su objetivo expresan el valor. La estimación de 2 a 8 PH y el alcance de cada escenario acotan el trabajo y permiten verificarlo.
 
 ## 4. Matriz de trazabilidad de requisitos (RTM)
 
-Cada fila enlaza un requisito con una historia del [tablero](tablero.md), el componente que deberá satisfacerlo y la prueba que permitirá comprobarlo. Las rutas y los nombres de las pruebas son propuestas de diseño. Todas las pruebas figuran como planificadas.
+Los archivos de la tercera columna parten de `app/`. Las pruebas de la última columna se encuentran en `tests/`. Los recorridos de navegador tienen su evidencia en [verificación](verificacion.md).
 
-| Requisito | Historia | Componente y archivo previstos | Prueba automatizada prevista y resultado esperado |
+| ID | Historias | Implementación | Evidencia |
 | --- | --- | --- | --- |
-| RF-01 | HU-01 | CalculadoraServicio en `app/services/calculadora.py` y formulario en `app/templates/calculadora.html` | `tests/test_calculadora.py::test_hogar_cuatro_personas` comprobará 36 L, 24.000 kcal y la recomendación del kit con precio y opción de compra. |
-| RF-02 | HU-02 | CatalogoServicio en `app/services/catalogo.py` | `tests/test_catalogo.py::test_categorias_y_filtro` comprobará las cuatro categorías y que el filtro Médico/Trauma devuelva únicamente kits médicos. |
-| RF-03 | HU-04, HU-05 | CarritoServicio en `app/services/carrito.py` y PedidoServicio en `app/services/pedidos.py` | `tests/test_pedidos.py::test_validacion_de_stock` cubrirá el cambio de cantidad y la confirmación. Un pedido válido descontará las unidades una sola vez y uno sin existencias suficientes será rechazado. |
-| RF-04 | HU-07 | InventarioServicio en `app/services/inventario.py` | `tests/test_alerta.py::test_reserva_por_alerta_roja` comprobará que un kit bloqueado conserve sus unidades reservadas para Protección Civil tras un intento de compra individual. |
-| RF-05 | HU-06 | FichaServicio en `app/services/ficha.py` | `tests/test_ficha.py::test_descarga_ficha_tras_confirmacion` comprobará que el pedido confirmado inicie la descarga de un PDF legible sin conexión con los consejos de 72 horas. |
-| RNF-01 | HU-01, HU-02¹ | Vista de calculadora en `app/templates/calculadora.html` | `tests/test_rendimiento.py::test_calculadora_lista_en_3g` medirá la carga hasta que el formulario admita datos y exigirá menos de 1,2 s bajo el perfil 3G registrado. |
-| RNF-02 | HU-03 | Plantilla común en `app/templates/base.html` y estilos en `app/static/accesibilidad.css` | `tests/test_accesibilidad.py::test_contraste_y_teclado` comprobará activación por teclado, contraste y foco visible. Se complementará con la revisión de criterios WCAG de la sección 2. |
-| RNF-03 | HU-05 | PedidoServicio en `app/services/pedidos.py` y persistencia SQLite en `app/models/pedido.py` | `tests/test_transacciones.py::test_ultima_unidad_concurrente` exigirá una sola confirmación. `tests/test_transacciones.py::test_reversion_de_pedido` comprobará que un fallo revierta tanto el pedido como la modificación de stock. |
-| RNF-04 | HU-08 | Protección de direcciones en `app/services/privacidad.py` | `tests/test_privacidad.py::test_direccion_cifrada_en_reposo` comprobará con una dirección ficticia que el registro contiene el valor cifrado y que la lectura autorizada recupera el original. |
-
-¹ El tablero del Día 1 asocia RNF-01 al catálogo (HU-02). Se conserva ese vínculo histórico. La guía del Día 2 fija el umbral de 1,2 s para la **calculadora**, por lo que la prueba de aceptación se vincula a HU-01.
+| RF-01 | HU-01 | `services/calculadora.py`, `static/js/calculadora.js`, `templates/index.html` | `test_resceu.py::test_hogar_cuatro_personas` y `test_perfiles_opcionales_y_compatibilidad`. Comparación adicional entre Python y JavaScript. |
+| RF-02 | HU-02 | `services/catalogo.py`, `static/js/interfaz.js`, `static/kits.json` | `test_resceu.py::test_catalogo_segmentado` y recorrido de fichas. |
+| RF-03 | HU-04, HU-05 | `static/js/interfaz.js`, `services/pedidos.py`, `confirmacion.py` | `test_resceu.py::test_precio_y_descuento`, `test_http.py::test_confirmacion_muestra_el_pedido_guardado`. |
+| RF-04 | HU-07 | `templates/admin.html`, `services/catalogo.py`, `static/js/admin.js` | `test_http.py::test_inventario_y_envio_prioritario`, `test_multiusuario.py::test_alerta_zonal_durante_dos_carritos_abiertos`. |
+| RF-05 | HU-06 | `services/ficha.py`, `templates/confirmacion.html` | `test_resceu.py::test_ficha_pdf`. Descarga, lectura y cotejo de las dos páginas en navegador. |
+| RNF-01 | HU-01, HU-02 | `templates/index.html`, `static/js/interfaz.js` | Medición de primera respuesta de la calculadora con red móvil simulada. |
+| RNF-02 | HU-03 | `static/js/contraste.js`, `static/styles.css`, `templates/index.html` | Recorrido con teclado, contraste, revisión de anchos y análisis automático con axe-core. |
+| RNF-03 | HU-05, HU-07 | `models/database.py`, `services/pedidos.py`, `services/catalogo.py` | `test_multiusuario.py::test_doce_compras_concurrentes`, `test_despachos_sobre_la_misma_reserva`, `test_resceu.py::test_fallo_de_escritura_revierte_pedido_y_stock`. |
+| RNF-04 | HU-08 | `services/privacidad.py`, `utils/auditoria.py`, `services/bonos.py` | `test_resceu.py::test_direccion_cifrada`, `test_http.py::test_compra_registra_info_sin_direccion`. |

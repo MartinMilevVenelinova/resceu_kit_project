@@ -11,6 +11,8 @@
 
 **11 tarjetas · 38 PH.** Backlog reúne 6 historias (26 PH), To Do reúne 2 (8 PH), In Progress está vacío y Done reúne 3 tareas (4 PH). HU-03 está planificada para el Sprint 1 y sigue en Backlog hasta que el equipo la seleccione para empezar.
 
+Este tablero conserva la foto inicial de planificación. El cierre de las ocho historias, los escenarios Gherkin y los componentes entregados se documentan en la [matriz final](ers_fase2.md). Los resultados de la suite y sus límites se detallan en [verificación](verificacion.md).
+
 ## Historias de las tarjetas
 
 | ID | Historia de usuario | Requisito del Día 1 | Sprint | Prioridad | PH | Estado |

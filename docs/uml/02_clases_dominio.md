@@ -1,90 +1,91 @@
-# Día 3 · Clases del dominio
+# Clases de dominio · rescEU-Kit
 
-El diagrama conecta el cálculo de provisiones de un hogar con los kits que puede adquirir y los pedidos que realiza. Cada caja representa una clase. El signo `-` identifica un atributo privado y `+` una operación pública.
+Modelo lógico de las entidades y operaciones. En Python, `KitEmergencia` y `Categoria` forman el modelo del catálogo. Los servicios operan sobre filas SQLite y datos de entrada. Los importes se expresan en céntimos.
 
 ```mermaid
 classDiagram
-    direction TB
-    class Hogar {
-        -int adultos
-        -int menores
-        -int mayores
-        +total_personas() int
-    }
-    class Calculo72h {
-        -int dias
-        -float litros_agua
-        -int kcal_totales
-        +calcular(int personas, int dias) void
-    }
     class KitEmergencia {
-        -str id_kit
-        -str nombre
-        -CategoriaKit categoria
-        -Decimal precio_eur
-        -int dias_autonomia
-        -float raciones_agua_litros
-        +calcular_precio_total(int cantidad) Decimal
+        +str id
+        +str nombre
+        +Categoria categoria
+        +str descripcion
+        +int precio
+        +int stock
     }
-    class CategoriaKit {
+    class Categoria {
         <<enumeration>>
         FAMILIAR
-        MEDICO_TRAUMA
+        MEDICA
         BLACKOUT
-        GO_BAG
+        MOCHILA
     }
-    class ElementoKit {
-        -str nombre_articulo
-        -int cantidad
-        -bool es_critico
+    class Hogar {
+        +int adultos
+        +int ninos
+        +int mayores
+        +int dias
+        +int mascotas
+        +int lactantes
+        +bool perfiles
+        +calcular() Provisiones
     }
-    class InventarioStock {
-        -int stock_disponible
-        -int stock_reservado_pc
-        +tiene_stock(int cantidad) bool
-        +descontar_stock(int cantidad) void
-        +reservar_para_proteccion_civil(int cantidad) void
+    class Provisiones {
+        +float agua
+        +int kcal
+        +int botiquines
     }
-    class AlertaRoja {
-        -str id_alerta
-        -bool activa
-        +activar() void
-        +desactivar() void
+    class Inventario {
+        +bool bloqueado
+        +activar_alerta()
+        +despachar()
+    }
+    class Despacho {
+        +str solicitud
+        +int cantidad
+        +str codigo_postal
+        +datetime fecha
+    }
+    class ZonaAlerta {
+        +str codigo_postal
     }
     class Pedido {
-        -str id_pedido
-        -str estado
-        -bytes direccion_envio_cifrada
-        +calcular_total() Decimal
-        +confirmar() void
+        +str id
+        +str solicitud
+        +str huella
+        +bytes direccion
+        +int base
+        +int descuento
+        +int iva
+        +int total
     }
     class LineaPedido {
-        -int cantidad
-        -Decimal precio_unitario_eur
-        +calcular_subtotal() Decimal
+        +int cantidad
+        +int precio
     }
-    class FichaResilienciaPDF {
-        -str nombre_archivo
-        +generar() bytes
+    class Bono {
+        +str huella
+        +bytes destino
+        +int vence
     }
-    Hogar "1" -- "0..*" Calculo72h : solicita
-    Hogar "1" -- "0..*" Pedido : realiza
-    KitEmergencia --> CategoriaKit : clasificado por
-    KitEmergencia "1" *-- "1..*" ElementoKit : contiene
-    KitEmergencia "1" -- "1" InventarioStock : dispone de
-    AlertaRoja "0..*" -- "1..*" InventarioStock : afecta a
-    Pedido "1" *-- "1..*" LineaPedido : contiene
+    class FichaPDF {
+        +generar_ficha() bytes
+    }
+    Hogar ..> Provisiones : calcula
+    KitEmergencia --> Categoria : pertenece
+    KitEmergencia "1" *-- "1" Inventario : disponibilidad
+    Despacho "0..*" --> "1" KitEmergencia : descuenta
+    Pedido "1" *-- "1..*" LineaPedido : incluye
     LineaPedido "0..*" --> "1" KitEmergencia : identifica
-    Pedido "1" -- "0..1" FichaResilienciaPDF : genera
+    Pedido ..> ZonaAlerta : comprueba
+    Pedido ..> Bono : valida y consume
+    FichaPDF ..> Pedido : lee al descargar
 ```
 
-**Cómo leer las relaciones.** Un pedido de tres unidades del mismo kit puede tener una sola línea con cantidad 3. La multiplicidad `1..*` cuenta las líneas del pedido. Cada línea apunta a un kit y conserva el precio unitario de la compra. El rombo junto a Pedido indica que sus líneas forman parte de ese pedido.
+El bloqueo y las existencias comparten la fila del kit. Cada línea conserva su precio al confirmar. Los bonos usados se consumen en la transacción. La ficha se vuelve a generar al descargarla. El cálculo del hogar se realiza en la pestaña y es independiente del pedido.
 
-**Reglas de la ERS.** El cálculo usa 3 litros y 2.000 kcal por persona y día (RF-01). Cada kit pertenece a una de cuatro categorías (RF-02). InventarioStock concentra las existencias y las unidades reservadas para Protección Civil: una alerta activa afecta a los kits médicos seleccionados (RF-04). La confirmación del pedido y el descuento de stock deben completarse en la misma transacción (RF-03 y RNF-03). Un pedido pendiente tiene cero fichas y la confirmación da lugar a una ficha PDF (RF-05).
+## Anexo histórico del Día 3
 
-[Especificación de requisitos](../ers_fase2.md)
-
-## Modelo de referencia del entregable del Día 3
+El siguiente modelo conserva el diseño conceptual de la fase inicial. La versión evaluable está representada arriba. La reserva temporal con TTL, los proveedores, los ámbitos territoriales adicionales y la pasarela externa son alternativas de aquel diseño.
 
 ```mermaid
 classDiagram

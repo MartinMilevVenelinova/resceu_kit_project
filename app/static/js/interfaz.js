@@ -1,20 +1,14 @@
-import {calcularSuministros72h} from "./calculadora.js";
+import {calcularSuministros72h} from "./calculadora.js?v=e2";
 
 const hogar = document.querySelector("#hogar");
-const contraste = document.querySelector("#contraste");
-function cambiarContraste(activo) {
-  document.body.classList.toggle("alto", activo);
-  contraste.setAttribute("aria-pressed", String(activo));
-}
-try { cambiarContraste(localStorage.getItem("alto") === "1"); } catch { cambiarContraste(false); }
-contraste.addEventListener("click", () => {
-  const activo = !document.body.classList.contains("alto");
-  cambiarContraste(activo);
-  try { localStorage.setItem("alto", activo ? "1" : "0"); } catch { /* Modo temporal. */ }
-});
+import "./contraste.js?v=e2";
 const camposHogar = ["adultos", "ninos", "dias", "mayores", "mascotas", "lactantes"];
+function leerHogar() {
+  const cantidades = camposHogar.map(campo => hogar.elements[campo].valueAsNumber);
+  return [...cantidades, hogar.elements.criterio.value === "perfiles"];
+}
 function actualizar() {
-  const datos = camposHogar.map(n => hogar.elements[n].valueAsNumber);
+  const datos = leerHogar();
   const r = calcularSuministros72h(...datos);
   const formato = new Intl.NumberFormat("es-ES", {useGrouping:"always"});
   const salida = document.querySelector("#raciones");
@@ -73,12 +67,14 @@ try {
     const [adultos, ninos, mayores, dias] = guardado;
     guardado = [adultos, ninos, dias, mayores, 0, 0];
   }
-  if (Array.isArray(guardado) && guardado.length === camposHogar.length && calcularSuministros72h(...guardado)) {
+  if (Array.isArray(guardado) && guardado.length === camposHogar.length) guardado.push(true);
+  if (Array.isArray(guardado) && guardado.length === camposHogar.length + 1 && calcularSuministros72h(...guardado)) {
+    hogar.elements.criterio.value = guardado.at(-1) ? "perfiles" : "general";
     camposHogar.forEach((campo, i) => { hogar.elements[campo].value = guardado[i]; });
   }
 } catch { /* Se mantienen los valores iniciales. */ }
 hogar.addEventListener("input", () => {
-  const datos = camposHogar.map(campo => hogar.elements[campo].valueAsNumber);
+  const datos = leerHogar();
   try {
     if (calcularSuministros72h(...datos)) sessionStorage.setItem("resceu.hogar", JSON.stringify(datos));
   } catch { /* El plan sigue disponible al navegar. */ }
@@ -405,6 +401,17 @@ const claveCarrito = "resceu.carrito.v1";
 function guardarCarrito() {
   try { sessionStorage.setItem(claveCarrito, JSON.stringify([...carrito])); } catch { /* Sigue disponible en esta página. */ }
 }
+document.querySelector("#limpiar").onclick = () => {
+  if (enviando || !confirm("¿Vaciar el carrito, el formulario y las preferencias de este navegador?")) return;
+  try {
+    sessionStorage.removeItem(claveCarrito);
+    sessionStorage.removeItem("resceu.hogar");
+    localStorage.removeItem("alto");
+  } catch { /* En modo privado puede que solo existan datos en memoria. */ }
+  compra.reset();
+  hogar.reset();
+  location.reload();
+};
 let restaurado = false;
 function restaurarCarrito() {
   if (restaurado) return;
@@ -493,7 +500,7 @@ function verCarrito() {
   contador.textContent = String(unidades);
   contador.hidden = unidades === 0;
   accesoCarrito.setAttribute("aria-label", unidades
-    ? "Ver carrito, " + unidades + (unidades === 1 ? " unidad" : " unidades")
+    ? "Carrito " + unidades + (unidades === 1 ? " unidad" : " unidades")
     : "Carrito vacío");
   actualizar();
   compra.hidden = !carrito.size;
@@ -540,7 +547,14 @@ compra.onsubmit = async e => {
   try {
     const r = await fetch("/api/pedidos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)});
     const recibo = await r.json();
-    if (!r.ok) throw new Error(recibo.error);
+    if (!r.ok) {
+      if (bonoValido && r.status === 400 && recibo.error.includes("bono")) {
+        invalidarBono();
+        document.querySelector(".bonificacion").open = true;
+        avisoBono.textContent = recibo.error;
+      }
+      throw new Error(recibo.error);
+    }
     ocultarAviso();
     carrito.clear();
     guardarCarrito();

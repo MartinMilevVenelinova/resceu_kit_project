@@ -13,7 +13,13 @@ from app.exceptions.errores_resceu import RescEUError
 from app.models.database import conexion, inicializar
 from app.services.bonos import comprobar, emitir
 from app.services.calculadora import calcular
-from app.services.catalogo import activar_alerta, actualizar_zona, catalogo
+from app.services.catalogo import (
+    activar_alerta,
+    actualizar_zona,
+    catalogo,
+    despachar,
+    inventario,
+)
 from app.services.ficha import generar_ficha
 from app.services.pedidos import procesar_compra
 from app.services.privacidad import cargar_clave
@@ -30,6 +36,7 @@ ASSETS = {
     "/static/styles.css": ("static/styles.css", "text/css; charset=utf-8"),
     "/static/js/interfaz.js": ("static/js/interfaz.js", "text/javascript"),
     "/static/js/calculadora.js": ("static/js/calculadora.js", "text/javascript"),
+    "/static/js/contraste.js": ("static/js/contraste.js", "text/javascript"),
     "/static/js/admin.js": ("static/js/admin.js", "text/javascript"),
 }
 for kit in ("familiar", "medico", "blackout", "mochila"):
@@ -101,27 +108,38 @@ class Aplicacion:
             with conexion(self.ruta) as db:
                 comprobar(db, self.cifrado, datos)
             return _json({"valido": True})
-        if ruta in {"/api/alerta", "/api/bonos/emitir"}:
+        if ruta in {
+            "/api/alerta",
+            "/api/bonos/emitir",
+            "/api/inventario",
+            "/api/despachos",
+        }:
             token = env.get("HTTP_AUTHORIZATION", "")
-            correcto = secrets.compare_digest(
+            if not secrets.compare_digest(
                 token.encode(), ("Bearer " + self.clave_admin).encode()
-            )
-            if not correcto:
+            ):
                 return _json({"error": "Clave incorrecta."}, HTTPStatus.FORBIDDEN)
-            if ruta == "/api/bonos/emitir":
-                if datos.get("revisado") is not True:
-                    raise ValueError(
-                        "Confirma la revisión del título ficticio vigente."
-                    )
-                codigo = emitir(self.ruta, self.cifrado, datos.get("direccion"))
-                return _json({"bono": codigo})
-            if "codigo_postal" in datos:
-                actualizar_zona(self.ruta, datos["codigo_postal"], datos.get("activa"))
-            else:
-                activar_alerta(self.ruta, datos.get("kit", ""), datos.get("activa"))
-            LOGGER.info("Actualización de Alerta Roja. Activa: %s", datos["activa"])
-            return _json({"ok": True})
+            return self._gestionar(ruta, datos)
         return _json({"error": "Ruta desconocida."}, HTTPStatus.NOT_FOUND)
+
+    def _gestionar(self, ruta: str, datos: dict) -> Respuesta:
+        if ruta == "/api/inventario":
+            return _json(inventario(self.ruta))
+        if ruta == "/api/despachos":
+            despachar(self.ruta, datos)
+            LOGGER.info("Despacho prioritario de prueba confirmado.")
+            return _json({"ok": True})
+        if ruta == "/api/bonos/emitir":
+            if datos.get("revisado") is not True:
+                raise ValueError("Confirma la revisión del título ficticio vigente.")
+            codigo = emitir(self.ruta, self.cifrado, datos.get("direccion"))
+            return _json({"bono": codigo})
+        if "codigo_postal" in datos:
+            actualizar_zona(self.ruta, datos["codigo_postal"], datos.get("activa"))
+        else:
+            activar_alerta(self.ruta, datos.get("kit", ""), datos.get("activa"))
+        LOGGER.info("Actualización de Alerta Roja. Activa: %s", datos["activa"])
+        return _json({"ok": True})
 
     def __call__(self, env: WSGIEnvironment, start: StartResponse) -> list[bytes]:
         """Devuelve una respuesta HTTP con un mensaje comprensible ante errores."""
@@ -162,6 +180,7 @@ class Aplicacion:
             ("Content-Type", mime),
             ("Content-Length", str(len(body))),
             ("Cache-Control", "no-store"),
+            ("Referrer-Policy", "no-referrer"),
             ("X-Content-Type-Options", "nosniff"),
         ]
         if mime == "application/pdf":

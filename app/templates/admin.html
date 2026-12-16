@@ -1,17 +1,68 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Protección Civil · rescEU-Kit</title><link rel="stylesheet" href="/static/styles.css"></head>
-<body class="admin"><header><div class="barra"><a class="marca" href="/"><b class="insignia">✚</b> rescEU<span>-Kit</span></a><span>Protección Civil</span></div></header><main><a href="/">Volver al catálogo</a><h1>Alerta Roja</h1>
-<p>Reserva el stock del kit médico para Protección Civil o vuelve a habilitar su venta.</p>
-<form id="alerta"><label>Clave del gestor<input name="clave" type="password" required autocomplete="off"></label>
-<label>Kit médico<select name="kit" required></select></label>
-<label>Código postal de alerta (opcional)<input name="codigo_postal" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" aria-describedby="ayuda-zona"></label><p id="ayuda-zona">Con código postal, el cambio afecta a todos los pedidos de esa zona. Si lo dejas vacío, afecta al kit médico seleccionado.</p>
-<label>Acción<select name="accion"><option value="activar">Reservar para Protección Civil</option><option value="liberar">Liberar para venta individual</option></select></label>
-<button class="primario" type="submit">Aplicar cambio</button></form>
-<p id="estado" role="status"></p>
-<section><h2>Bonos de familia numerosa</h2>
-<p>Comprueba el título vigente del hogar ficticio y entrega el código a su titular. Cada bono sirve para un pedido durante 24 horas.</p>
-<form id="emitir"><label>Clave del gestor<input name="clave" type="password" required autocomplete="off"></label>
-<label>Dirección de entrega ficticia del hogar<input name="direccion" minlength="5" maxlength="160" required></label>
-<label class="check"><input name="revisado" type="checkbox" required> He revisado la acreditación ficticia vigente.</label>
-<button class="primario">Emitir bono de prueba</button></form><p id="bono-emitido" role="status"></p></section></main><script type="module" src="/static/js/admin.js"></script></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protección Civil · rescEU-Kit</title>
+  <link rel="stylesheet" href="/static/styles.css?v=e2">
+  <script type="module" src="/static/js/admin.js?v=e2"></script>
+</head>
+<body class="admin">
+<a class="salto" href="#principal">Saltar al contenido</a>
+<header><div class="barra">
+  <a class="marca" href="/"><b class="insignia" aria-hidden="true">✚</b> rescEU<span>-Kit</span></a>
+  <button type="button" id="contraste" aria-pressed="false">Alto contraste</button>
+</div></header>
+<main id="principal" tabindex="-1">
+  <a href="/">← Volver a la tienda</a>
+  <h1>Protección Civil</h1>
+  <p>Almacén de demostración · Los envíos son simulados.</p>
+  <form id="acceso" class="resumen">
+    <label>Clave del gestor<input name="clave" type="password" required autocomplete="off"></label>
+    <button class="primario">Consultar inventario</button>
+  </form>
+  <p role="status" id="estado"></p>
+  <div id="gestion" hidden>
+    <div class="barra-gestion"><button id="actualizar">Actualizar inventario</button>
+      <button id="salir">Cerrar sesión</button></div>
+    <table class="inventario">
+      <caption>Existencias por kit</caption>
+      <thead><tr><th scope="col">Kit</th><th scope="col">En venta</th><th scope="col">En reserva</th><th scope="col">Estado</th></tr></thead>
+      <tbody id="existencias"></tbody>
+    </table>
+    <p id="zonas"></p>
+    <div class="panel">
+      <section><h2>Alerta Roja</h2>
+        <form id="alerta">
+          <label>Ámbito<select name="ambito"><option value="kit">Kit en todo el catálogo</option><option value="zona">Entregas en una zona</option></select></label>
+          <label id="por-kit">Kit<select name="kit" required></select></label>
+          <label id="por-zona" hidden>Código postal de alerta<input name="codigo_postal" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" required disabled></label>
+          <p id="detalle-alerta"></p>
+          <label>Acción<select name="accion"><option value="activar">Activar alerta</option><option value="liberar">Desactivar alerta</option></select></label>
+          <button class="primario">Aplicar cambio</button>
+          <p role="status"></p>
+        </form>
+      </section>
+      <section><h2>Envío prioritario</h2>
+        <form id="despacho" class="resumen">
+          <label>Kit reservado<select name="kit" required></select></label>
+          <label>Unidades<input name="cantidad" type="number" min="1" step="1" required></label>
+          <label>Código postal de destino<input name="codigo_postal" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" required></label>
+          <button class="primario">Registrar envío simulado</button>
+          <p role="status"></p>
+        </form>
+      </section>
+    </div>
+    <details class="bonificacion"><summary>Últimos 10 envíos simulados</summary><ul id="envios"></ul></details>
+    <section><h2>Bonos de familia numerosa</h2>
+      <form id="emitir">
+        <p>Revisa el título ficticio vigente. Cada bono sirve para un pedido durante 24 horas.</p>
+        <label>Dirección ficticia del hogar<input name="direccion" minlength="5" maxlength="160" required autocomplete="off"></label>
+        <label class="check"><input name="revisado" type="checkbox" required> He revisado la acreditación ficticia vigente.</label>
+        <button class="primario">Emitir bono de prueba</button>
+        <p id="bono-emitido" role="status"></p>
+      </form>
+    </section>
+  </div>
+</main>
+</body></html>

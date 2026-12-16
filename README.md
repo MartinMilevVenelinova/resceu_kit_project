@@ -1,15 +1,5 @@
 # rescEU-Kit
 
-Aplicación de la evaluación E2 de UF2406 para calcular provisiones, comparar cuatro kits de emergencia y simular una compra con factura PDF.
-
-**[Abrir la aplicación publicada](https://martinmilevvene.pythonanywhere.com/)** · **[Leer el README de la entrega completa](https://github.com/MartinMilevVenelinova/resceu_kit_project/blob/develop/README.md)**
-
-El código de la web y las instrucciones de instalación están en la [rama develop](https://github.com/MartinMilevVenelinova/resceu_kit_project/tree/develop). Allí puedes consultar también el [manual de usuario](https://github.com/MartinMilevVenelinova/resceu_kit_project/blob/develop/docs/manual.md) y los [resultados de las pruebas](https://github.com/MartinMilevVenelinova/resceu_kit_project/blob/develop/docs/verificacion.md).
-
-## Planificación original del Día 1
-
-Planificación de una plataforma para consultar y adquirir kits de emergencia de 72 horas. La entrega de UD1 reúne el plan de trabajo, el repositorio local y el [tablero Kanban](docs/tablero.md).
-
 Aplicación de la evaluación E2 de UF2406 para estimar provisiones de un hogar, comparar cuatro kits de emergencia y hacer una compra simulada. Cada pedido confirmado descuenta existencias en SQLite y dispone de un resumen y una factura PDF que se pueden volver a abrir.
 
 **[Abrir la aplicación publicada en PythonAnywhere](https://martinmilevvene.pythonanywhere.com/)** · [Calculadora](https://martinmilevvene.pythonanywhere.com/#calculadora) · [Catálogo](https://martinmilevvene.pythonanywhere.com/#catalogo)
@@ -18,12 +8,12 @@ Aplicación de la evaluación E2 de UF2406 para estimar provisiones de un hogar,
 
 | Recorrido | Qué hace la aplicación |
 | --- | --- |
-| Planificar | La calculadora combina adultos, niños, mayores, mascotas, lactantes y días. Con las reglas del ejercicio, dos adultos, dos niños y una mascota durante tres días dan **40,5 L, 21.600 kcal y un botiquín**. Indica cuánto cubre el carrito y qué falta. |
+| Planificar | La calculadora combina adultos, niños, mayores, mascotas, lactantes y días. El modo general usa 3 L y 2.000 kcal por persona y día. Dos adultos, un niño y un mayor durante tres días dan **36 L, 24.000 kcal y un botiquín**. El modo por edades conserva la variante del Día 4. Indica cuánto cubre el carrito y qué falta. |
 | Comparar kits | Hay cuatro fichas con imágenes, unidades, formatos, precio y existencias. El kit familiar aporta **9 L** en seis botellas de 1,5 L y **6.000 kcal** entre lentejas, garbanzos, galletas y barritas. Los otros tres kits son el botiquín, el kit para apagones y la mochila de evacuación. |
 | Navegar | El carrusel cambia cada 10 segundos mientras está activo. Admite pausa y navegación manual. Con movimiento reducido arranca en modo manual. La cabecera muestra las unidades del carrito y al añadir un kit aparece una confirmación. |
 | Comprar | En el carrito puedes ajustar cantidades, introducir una dirección y un código postal ficticios y elegir tarjeta de prueba o Apple Pay simulado. Puedes ensayar una autorización o un rechazo. El carrito y el último hogar válido se conservan al recargar la misma pestaña. |
 | Consultar el pedido | Tras confirmar se vacía el carrito y se abre una página propia con artículos, unidades, precios, descuento, IVA y total. Guarda ese enlace para volver al pedido. La descarga de la factura de prueba y la ficha de resiliencia comienza al confirmar y también está disponible desde el resumen. |
-| Gestionar alertas y bonos | En `/admin`, el gestor puede reservar o liberar el kit médico, bloquear o habilitar entregas en un código postal y emitir un bono tras revisar una acreditación ficticia de familia numerosa. |
+| Gestionar alertas y bonos | En `/admin`, el gestor puede consultar el inventario, reservar o liberar cualquiera de los cuatro kits, registrar envíos prioritarios simulados, bloquear o habilitar entregas en un código postal y emitir un bono tras revisar una acreditación ficticia de familia numerosa. |
 
 ### Cómo funciona el descuento
 
@@ -38,10 +28,10 @@ El bono de la práctica da un **15 % antes del IVA**, está vinculado a la direc
 
 ## Ejecutar en Windows
 
-Con Python 3.11 o 3.12 y Git instalados, abre PowerShell y ejecuta estos comandos. La aplicación publicada y el desarrollo de la entrega corresponden a la rama `develop`.
+Con Python 3.11 o 3.12 y Git instalados, abre PowerShell y ejecuta estos comandos. La entrega está en `main` y la rama de trabajo es `develop`.
 
 ```powershell
-git clone --branch develop https://github.com/MartinMilevVenelinova/resceu_kit_project.git
+git clone --branch main https://github.com/MartinMilevVenelinova/resceu_kit_project.git
 cd resceu_kit_project
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -49,6 +39,10 @@ python -m venv .venv
 ```
 
 Abre [la web local](http://127.0.0.1:8000). La consola muestra la clave temporal del [panel local](http://127.0.0.1:8000/admin). El primer arranque carga el catálogo de muestra y los siguientes conservan las compras y el stock. Usa datos ficticios. Ctrl+C detiene el servidor.
+
+## Cómo revisar la entrega
+
+Prueba la calculadora con los valores iniciales y abre la ficha del kit familiar. Al comprar dos unidades, la confirmación y la primera página del PDF muestran el mismo total. La segunda página es el plan familiar imprimible. Para probar alertas y envíos, usa el panel local con su clave temporal. Los pasos y los resultados esperados figuran en el [manual](docs/manual.md).
 
 ## Datos y despliegue
 
@@ -83,7 +77,7 @@ Para repetir únicamente las simulaciones concurrentes y la prueba de persistenc
 | 2 | Carrito, compra transaccional y PDF | HU-04 a HU-06 | 16 |
 | 3 | Protección Civil, privacidad y registro de incidencias | HU-07 y HU-08 | 8 |
 
-El plan suma 34 puntos de historia y 4 puntos adicionales para tres tareas de preparación. El tablero conserva el alcance inicial. El cálculo implementado sigue las cantidades por perfil del Entregable del Día 4.
+El plan suma 34 puntos de historia y 4 puntos adicionales para tres tareas de preparación. El tablero conserva el alcance inicial. La [especificación final](docs/ers_fase2.md) vincula las ocho historias, sus escenarios Gherkin y los nueve requisitos del caso práctico 1.
 
 - [Tablero Kanban del Día 1](docs/tablero.md)
 - [Especificación de requisitos y matriz de trazabilidad](docs/ers_fase2.md)

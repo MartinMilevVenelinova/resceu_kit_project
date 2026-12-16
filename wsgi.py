@@ -1,4 +1,4 @@
-"""Entrada WSGI para publicar la práctica en el dominio de PadelUrban."""
+"""Entrada WSGI de rescEU-Kit en PythonAnywhere."""
 
 import secrets
 from pathlib import Path

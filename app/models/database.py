@@ -20,6 +20,11 @@ CREATE TABLE IF NOT EXISTS kits(
     stock INTEGER NOT NULL CHECK(stock >= 0),
     bloqueado INTEGER NOT NULL DEFAULT 0 CHECK(bloqueado IN (0,1))
 );
+CREATE TABLE IF NOT EXISTS despachos(
+    solicitud TEXT PRIMARY KEY, kit TEXT NOT NULL REFERENCES kits(id),
+    cantidad INTEGER NOT NULL CHECK(cantidad > 0),
+    codigo_postal TEXT NOT NULL, fecha TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS pedidos(
     id TEXT PRIMARY KEY, solicitud TEXT UNIQUE NOT NULL, huella TEXT NOT NULL,
     direccion BLOB NOT NULL, base INTEGER NOT NULL, descuento INTEGER NOT NULL,

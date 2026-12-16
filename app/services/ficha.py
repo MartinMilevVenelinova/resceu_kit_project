@@ -5,8 +5,15 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.platypus import (
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 
 from app.models.database import conexion
 
@@ -43,6 +50,7 @@ def generar_ficha(ruta: Path, pedido: str) -> bytes:
     ]
 
     def euros(centimos: int) -> str:
+        """Formatea importes en céntimos para la factura impresa."""
         return f"{centimos / 100:.2f} EUR".replace(".", ",")
 
     filas = [["Artículo", "Uds.", "P. unitario", "Importe"]]
@@ -58,7 +66,7 @@ def generar_ficha(ruta: Path, pedido: str) -> bytes:
         ("Total", datos["total"]),
     ]:
         filas.append(["", "", etiqueta, euros(valor)])
-    tabla = Table(filas, hAlign="LEFT", repeatRows=1)
+    tabla = Table(filas, colWidths=[178, 52, 105, 105], hAlign="LEFT", repeatRows=1)
     tabla.setStyle(
         TableStyle(
             [
@@ -72,15 +80,107 @@ def generar_ficha(ruta: Path, pedido: str) -> bytes:
         )
     )
     cuerpo.append(tabla)
-    consejos = (
-        "Anota un punto de encuentro y los teléfonos de contacto de tu hogar. "
-        "Guarda esta ficha donde puedas consultarla sin conexión. Revisa las "
-        "fechas de caducidad de los suministros y la carga de la radio."
+
+    cuerpo.extend(
+        [
+            Spacer(1, 24),
+            Paragraph(
+                "Compra simulada · Precios unitarios sin IVA.", estilos["Normal"]
+            ),
+            Paragraph(
+                "La segunda página contiene el plan familiar para imprimir.",
+                estilos["Normal"],
+            ),
+            PageBreak(),
+        ]
+    )
+    titulo = ParagraphStyle(
+        "Encabezado",
+        parent=estilos["Heading2"],
+        textColor=colors.HexColor("#283d34"),
+        spaceBefore=14,
+        spaceAfter=5,
+    )
+    texto = ParagraphStyle("Lectura", parent=estilos["Normal"], fontSize=11, leading=15)
+    cuerpo.extend(
+        [
+            Paragraph("Plan familiar · 72 horas", estilos["Title"]),
+            Paragraph(
+                "Completa esta hoja a mano y guarda una copia con tus suministros.",
+                texto,
+            ),
+            Paragraph("1. Prepara la reserva", titulo),
+            Paragraph(
+                "Reúne agua potable y comida que pueda tomarse sin cocinar. "
+                "Revisa la medicación y la comida para bebés y mascotas. "
+                "Marca lo que ya tienes y completa lo que falte.",
+                texto,
+            ),
+            Spacer(1, 9),
+        ]
+    )
+    lista = Table(
+        [
+            ["[  ] Agua y alimentos", "[  ] Botiquín y medicación"],
+            ["[  ] Radio, linterna y pilas", "[  ] Teléfono y batería externa"],
+            ["[  ] Ropa de abrigo y manta", "[  ] Copias de documentos y llaves"],
+        ],
+        colWidths=[220, 220],
+        hAlign="LEFT",
+        rowHeights=24,
+    )
+    lista.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#eff2eb")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
     )
     cuerpo.extend(
         [
-            Paragraph("Plan familiar", estilos["Heading2"]),
-            Paragraph(consejos, estilos["Normal"]),
+            lista,
+            Paragraph("2. Acordad cómo comunicaros", titulo),
+            Paragraph(
+                "Anota teléfonos en papel. Escucha los avisos oficiales por radio. "
+                "Si hay una emergencia en la Unión Europea, llama al <b>112</b>.",
+                texto,
+            ),
+            Spacer(1, 10),
+            Paragraph(
+                "Contacto y teléfono __________________________________________", texto
+            ),
+            Spacer(1, 10),
+            Paragraph(
+                "Punto de encuentro __________________________________________", texto
+            ),
+            Paragraph("3. Si hay una alerta", titulo),
+            Paragraph(
+                "Sigue las instrucciones de las autoridades sobre permanecer en casa "
+                "o evacuar. Mantén la mochila accesible. Si debes salir, lleva la "
+                "documentación y los artículos esenciales de tu hogar.",
+                texto,
+            ),
+            Paragraph("4. Mantén el kit al día", titulo),
+            Paragraph(
+                "Revisa caducidades, baterías y el funcionamiento "
+                "de la radio y la linterna. Repón lo que hayas utilizado.",
+                texto,
+            ),
+            Spacer(1, 12),
+            Paragraph(
+                "Próxima revisión ____________________________________________", texto
+            ),
+            Spacer(1, 20),
+            Paragraph(
+                'Fuentes: <a color="#245942" href="https://www.georisques.gouv.fr/'
+                'me-preparer-me-proteger/mon-kit-durgence-72h">'
+                "Géorisques · Kit de 72 h</a> | "
+                '<a color="#245942" href="https://europa.eu/youreurope/'
+                'citizens/travel/security-and-emergencies/emergency/index_es.htm">'
+                "Your Europe · Emergencias</a>",
+                estilos["Normal"],
+            ),
         ]
     )
     SimpleDocTemplate(destino, title="Ficha de Resiliencia 72h").build(cuerpo)

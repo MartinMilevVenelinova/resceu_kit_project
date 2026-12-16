@@ -1,9 +1,10 @@
-"""Lectura del catálogo y reserva de kits médicos para Protección Civil."""
+"""Lectura del catálogo y reserva de kits para Protección Civil."""
 
 from pathlib import Path
+from uuid import UUID
 
+from app.exceptions.errores_resceu import StockAgotadoError
 from app.models.database import conexion
-from app.models.kit import Categoria
 
 
 def validar_zona(codigo: object) -> str:
@@ -52,7 +53,7 @@ def activar_alerta(ruta: Path, kit: str, activa: bool) -> None:
 
     Args:
         ruta: Base de inventario.
-        kit: Identificador de un kit médico.
+        kit: Identificador de un kit del catálogo.
         activa: True para bloquear la venta civil y False para liberarla.
 
     Raises:
@@ -64,8 +65,73 @@ def activar_alerta(ruta: Path, kit: str, activa: bool) -> None:
         raise ValueError("Indica si la alerta está activa.")
     with conexion(ruta) as db:
         cambio = db.execute(
-            "UPDATE kits SET bloqueado=? WHERE id=? AND categoria=?",
-            (activa, kit, Categoria.MEDICA),
+            "UPDATE kits SET bloqueado=? WHERE id=?",
+            (activa, kit),
         )
         if not cambio.rowcount:
-            raise ValueError("Selecciona un kit de la categoría Médico/Trauma.")
+            raise ValueError("Selecciona un kit del catálogo.")
+
+
+def inventario(ruta: Path) -> dict:
+    """Lee en una misma instantánea el almacén, las zonas y los últimos envíos."""
+    with conexion(ruta) as db:
+        db.execute("BEGIN")
+        kits = db.execute(
+            "SELECT id, nombre, stock, bloqueado FROM kits ORDER BY rowid"
+        ).fetchall()
+        zonas = db.execute(
+            "SELECT codigo_postal FROM zonas_alerta ORDER BY codigo_postal"
+        ).fetchall()
+        envios = db.execute(
+            "SELECT nombre, cantidad, codigo_postal, fecha FROM despachos d "
+            "JOIN kits k ON d.kit=k.id ORDER BY d.rowid DESC LIMIT 10"
+        ).fetchall()
+    return {
+        "kits": [dict(k) for k in kits],
+        "zonas": [z[0] for z in zonas],
+        "despachos": [dict(e) for e in envios],
+    }
+
+
+def despachar(ruta: Path, datos: dict) -> None:
+    """Registra una salida prioritaria simulada desde las reservas de Protección Civil.
+
+    Args:
+        ruta: Base de inventario compartida con la tienda.
+        datos: Solicitud única, kit, cantidad y código postal de destino.
+
+    Raises:
+        ValueError: Datos inválidos, kit sin reservar o identificador reutilizado.
+        StockAgotadoError: No quedan suficientes unidades reservadas.
+    """
+    try:
+        solicitud = str(UUID(str(datos.get("solicitud"))))
+    except ValueError as exc:
+        raise ValueError("Identificador de envío inválido.") from exc
+    zona = validar_zona(datos.get("codigo_postal"))
+    kit, cantidad = datos.get("kit"), datos.get("cantidad")
+    if not isinstance(kit, str) or type(cantidad) is not int or cantidad < 1:
+        raise ValueError("Selecciona un kit y una cantidad entera positiva.")
+    with conexion(ruta) as db:
+        db.execute("BEGIN IMMEDIATE")
+        anterior = db.execute(
+            "SELECT kit, cantidad, codigo_postal FROM despachos WHERE solicitud=?",
+            (solicitud,),
+        ).fetchone()
+        if anterior:
+            if tuple(anterior) != (kit, cantidad, zona):
+                raise ValueError("La referencia ya pertenece a otro envío.")
+            return
+        fila = db.execute(
+            "SELECT stock, bloqueado FROM kits WHERE id=?", (kit,)
+        ).fetchone()
+        if not fila or not fila["bloqueado"]:
+            raise ValueError("Primero reserva el kit para Protección Civil.")
+        if cantidad > fila["stock"]:
+            raise StockAgotadoError("Unidades reservadas insuficientes.")
+        db.execute("UPDATE kits SET stock=stock-? WHERE id=?", (cantidad, kit))
+        db.execute(
+            "INSERT INTO despachos(solicitud,kit,cantidad,codigo_postal) "
+            "VALUES(?,?,?,?)",
+            (solicitud, kit, cantidad, zona),
+        )

@@ -1,3 +1,4 @@
+import {sesion, iniciarCuenta, vistaCuenta, caducar, desconectar, consultarSesion} from "./cuenta.js?v=cuentas1";
 import {calcularSuministros72h} from "./calculadora.js?v=e2";
 
 const hogar = document.querySelector("#hogar");
@@ -10,6 +11,7 @@ function leerHogar() {
 function actualizar() {
   const datos = leerHogar();
   const r = calcularSuministros72h(...datos);
+  document.querySelector("#familia-plan").hidden = !r || datos[1] < 3;
   const formato = new Intl.NumberFormat("es-ES", {useGrouping:"always"});
   const salida = document.querySelector("#raciones");
   if (r) {
@@ -231,11 +233,14 @@ aplicarBono.onclick = async () => {
   aplicarBono.disabled = true;
   avisoBono.textContent = "Comprobando bono…";
   try {
+    if (!compra.elements.direccion.reportValidity()) throw new Error("Indica primero la dirección autorizada.");
+    if (!compra.elements.bono.value.trim()) throw new Error("Escribe el código del bono.");
     const r = await fetch("/api/bonos/comprobar", {method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({bono:compra.elements.bono.value, direccion:compra.elements.direccion.value})});
+      body:JSON.stringify({usuario:sesion().usuario, bono:compra.elements.bono.value, direccion:compra.elements.direccion.value})});
     const datos = await r.json();
     if (version !== versionBono) return;
+    if (r.status === 401) { estado.textContent = caducar(); return; }
     if (!r.ok) throw new Error(datos.error);
     bonoValido = true;
     avisoBono.textContent = "Bono válido. Se aplica el 15 % antes del IVA.";
@@ -366,10 +371,13 @@ function mostrarVista(enfocar = false) {
   const hash = location.hash;
   const producto = hash.startsWith("#/kit/") ? hash.slice(6) : "";
   vistaActiva = producto ? "producto" : ["#/carrito","#pedido"].includes(hash) ? "carrito"
+    : ["#/cuenta","#/registro"].includes(hash) ? "cuenta"
     : hash === "#calculadora" ? "plan" : "tienda";
   for (const bloque of document.querySelectorAll("[data-vista]")) bloque.hidden = bloque.dataset.vista !== vistaActiva;
   const bloque = document.querySelector('[data-vista="' + vistaActiva + '"]');
   let titulo = {tienda:"Kits de emergencia", plan:"Calculadora de provisiones", carrito:"Tu carrito"}[vistaActiva];
+  vistaCuenta(carrito.size > 0);
+  if (vistaActiva === "cuenta") titulo = sesion().usuario ? "Mi cuenta" : document.querySelector("#titulo-acceso").textContent;
   if (producto) {
     const kit = catalogo.find(k => k.id === producto);
     titulo = kit?.nombre || "Ficha del kit";
@@ -395,14 +403,21 @@ document.querySelector(".salto").onclick = event => {
   event.preventDefault();
   document.querySelector("#principal").focus();
 };
-window.addEventListener("hashchange", () => mostrarVista(true));
+window.addEventListener("hashchange", () => {
+  mostrarVista(true);
+  if (["cuenta","carrito"].includes(vistaActiva)) consultarSesion();
+});
 
 const claveCarrito = "resceu.carrito.v1";
 function guardarCarrito() {
   try { sessionStorage.setItem(claveCarrito, JSON.stringify([...carrito])); } catch { /* Sigue disponible en esta página. */ }
 }
-document.querySelector("#limpiar").onclick = () => {
-  if (enviando || !confirm("¿Vaciar el carrito, el formulario y las preferencias de este navegador?")) return;
+document.querySelector("#limpiar").onclick = async () => {
+  if (enviando || !confirm("¿Cerrar sesión y vaciar el carrito, el formulario y las preferencias de este navegador?")) return;
+  if (!await desconectar()) {
+    alert("No se pudo cerrar la sesión. Comprueba tu conexión.");
+    return;
+  }
   try {
     sessionStorage.removeItem(claveCarrito);
     sessionStorage.removeItem("resceu.hogar");
@@ -503,9 +518,49 @@ function verCarrito() {
     ? "Carrito " + unidades + (unidades === 1 ? " unidad" : " unidades")
     : "Carrito vacío");
   actualizar();
-  compra.hidden = !carrito.size;
+  compra.hidden = !carrito.size || !sesion().usuario;
+  document.querySelector("#continuar").hidden = !carrito.size || !!sesion().usuario;
+  mostrarOferta(descuento);
+  vistaCuenta(carrito.size > 0);
   compra.querySelector("[type=submit]").disabled = !carrito.size || enviando;
 }
+function mostrarOferta(descuento) {
+  const oferta = document.querySelector("#familia-carrito");
+  const boton = document.querySelector("#usar-bono");
+  oferta.hidden = !carrito.size && !sesion().bono && document.querySelector("#familia-plan").hidden;
+  oferta.classList.toggle("activa", bonoValido);
+  document.querySelector("#titular-bono").textContent = bonoValido
+    ? "Descuento aplicado · 15 %"
+    : sesion().bono ? "Tienes un bono de familia numerosa · 15 %" : "¿Familia numerosa? Ahorra un 15 %";
+  document.querySelector("#mensaje-bono").textContent = bonoValido
+    ? "Ahorras " + euros(descuento) + " antes del IVA. El bono se usará al confirmar."
+    : sesion().bono ? "Usa el código del gestor y la dirección autorizada. El bono dura 24 horas desde su emisión."
+    : "Pide el bono al gestor con tu usuario y dirección ficticia. Tras revisar el título de prueba, te dará un código para introducir al pagar.";
+  boton.hidden = !carrito.size || !sesion().usuario || bonoValido;
+}
+document.querySelector("#usar-bono").onclick = () => {
+  document.querySelector(".bonificacion").open = true;
+  const campo = compra.elements.direccion.validity.valid ? compra.elements.bono : compra.elements.direccion;
+  campo.focus();
+  campo.scrollIntoView({block:"center"});
+};
+window.addEventListener("cuenta", ({detail}) => {
+  if (detail.anterior !== sesion().usuario) {
+    compra.reset();
+    mostrarMetodo();
+    document.querySelector(".bonificacion").open = false;
+    invalidarBono();
+    estado.textContent = "";
+    if (detail.cerrar || (detail.anterior && sesion().usuario)) {
+      carrito.clear();
+      guardarCarrito();
+      hogar.reset();
+      try { sessionStorage.removeItem("resceu.hogar"); } catch { /* sin almacenamiento */ }
+    }
+  }
+  verCarrito();
+  if (vistaActiva === "cuenta") mostrarVista();
+});
 async function cargar() {
   const respuesta = await fetch("/api/kits", {cache:"no-store"});
   if (!respuesta.ok) throw new Error("No se pudo cargar el catálogo.");
@@ -525,7 +580,7 @@ filtro.onchange = verCatalogo;
 compra.oninput = () => { solicitud = null; verCarrito(); };
 compra.onsubmit = async e => {
   e.preventDefault();
-  if (enviando || !carrito.size) return;
+  if (enviando || !carrito.size || !sesion().usuario) return;
   if (compra.elements.bono.value.trim() && !bonoValido) {
     document.querySelector(".bonificacion").open = true;
     avisoBono.textContent = "Comprueba el bono o retíralo para continuar sin descuento.";
@@ -535,6 +590,7 @@ compra.onsubmit = async e => {
   enviando = true;
   verCarrito();
   const datos = {
+    usuario: sesion().usuario,
     solicitud: solicitud ||= crypto.randomUUID(),
     lineas: Object.fromEntries(carrito),
     familia: bonoValido,
@@ -547,8 +603,9 @@ compra.onsubmit = async e => {
   try {
     const r = await fetch("/api/pedidos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)});
     const recibo = await r.json();
+    if (r.status === 401) throw new Error(caducar());
     if (!r.ok) {
-      if (bonoValido && r.status === 400 && recibo.error.includes("bono")) {
+      if (bonoValido && r.status === 400 && recibo.error.toLowerCase().includes("bono")) {
         invalidarBono();
         document.querySelector(".bonificacion").open = true;
         avisoBono.textContent = recibo.error;
@@ -569,6 +626,7 @@ compra.onsubmit = async e => {
 };
 mostrarVista();
 verCarrito();
+iniciarCuenta(() => carrito.size > 0);
 cargar().catch(error => {
   const aviso = document.querySelector("#error-catalogo");
   aviso.hidden = false;

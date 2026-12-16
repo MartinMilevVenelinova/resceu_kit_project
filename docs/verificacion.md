@@ -1,5 +1,11 @@
 # Verificación de la entrega E2 de rescEU-Kit
 
+## Ampliación de cuentas y bonos
+
+La suite de 44 pruebas incluye el registro, la validación del alias, la caducidad y revocación de sesiones, el límite de intentos, el rechazo de compras anónimas, la separación de pedidos y facturas, el bono entre dos cuentas del mismo domicilio y la migración de la base anterior. La prueba de ocho unidades utiliza doce cuentas diferentes. Los reintentos de un pedido y el canje concurrente de un mismo bono utilizan la cuenta titular.
+
+En Chrome local se verificaron registro, compra con dos kits familiares, cambio de dirección, descuento de 36 € antes del IVA, descarga, cierre de sesión y recuperación del pedido al volver a entrar. Se revisó el ancho de las vistas de invitado, registro, descuento y cuenta entre 320 y 1.280 px. Axe-core no detectó incidencias en esas cuatro vistas con las reglas WCAG 2.0 y 2.1 A/AA.
+
 ## Verificación del caso práctico 1 · 16 de diciembre de 2026
 
 La matriz vigente está en [la especificación final](ers_fase2.md). Los apartados históricos registran versiones anteriores. El criterio general del examen fija 3 L y 2.000 kcal por persona y día. La variante por edades se selecciona expresamente en la interfaz.
@@ -10,7 +16,7 @@ La matriz vigente está en [la especificación final](ers_fase2.md). Los apartad
 | UML (15) | [Casos de uso](uml/01_casos_de_uso.md), [clases](uml/02_clases_dominio.md) y [secuencia](uml/03_secuencia_checkout.md). Cada anexo identifica el modelo inicial. |
 | Interfaz (20) | Chrome, calculadora, cuatro kits, compra de cinco unidades con bono, recibo y PDF por 455,63 €. En el panel se reservaron seis kits de apagón, se despacharon tres y se liberó el resto. |
 | Calidad (15) | Black y Flake8 sobre aplicación, pruebas y arranque, con límite de 88 columnas y complejidad 10. |
-| Pruebas (15) | 37 casos de pytest superados. Cobertura de sentencias de Python en `app/` del 92 %. Se verificaron también 648 combinaciones de cálculo entre Python y JavaScript, incluidas entradas inválidas. |
+| Pruebas (15) | 44 casos de pytest superados. Cobertura de sentencias de Python en `app/` del 94 %. Se verificaron también 648 combinaciones de cálculo entre Python y JavaScript, incluidas entradas inválidas. |
 | Excepciones y registros (10) | Rechazo de pago, alerta, contacto y stock. Se verificaron INFO, WARNING y ERROR con un fallo inducido en un almacén temporal y se revisó que la dirección de prueba quedara fuera del registro. |
 | Documentación (10) | [README](../README.md), [manual](manual.md), instalación, comandos de verificación, descripción de módulos y docstrings. |
 

@@ -6,13 +6,14 @@
   <title>rescEU-Kit · Preparación de 72 horas</title>
   <link rel="modulepreload" href="/static/js/calculadora.js?v=e2">
   <link rel="modulepreload" href="/static/js/contraste.js?v=e2">
-  <link rel="stylesheet" href="/static/styles.css?v=e2">
-  <script type="module" src="/static/js/interfaz.js?v=e2"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=cuentas1">
+  <script type="module" src="/static/js/interfaz.js?v=cuentas1"></script>
 </head>
 <body>
 <a class="salto" href="#principal">Saltar al contenido</a>
 <header class="cabecera-tienda"><div class="barra"><a class="marca" href="#inicio"><b class="insignia" aria-hidden="true">✚</b> rescEU<span>-Kit</span></a>
-<nav aria-label="Principal"><a href="#catalogo">Kits</a><a href="#calculadora">Calculadora</a></nav>
+<nav aria-label="Principal"><a href="#catalogo">Kits</a><a href="#calculadora">Calculadora</a>
+<a id="acceso-cuenta" href="#/cuenta"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Iniciar sesión</span></a></nav>
 <button id="contraste" type="button" aria-pressed="false">Alto contraste</button>
 <a class="acceso-carrito" href="#/carrito" aria-label="Carrito vacío">
   <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L21.5 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
@@ -39,6 +40,34 @@
   <div id="kits" class="rejilla"></div>
 </section>
 </div>
+<div data-vista="cuenta" hidden>
+  <a class="volver" id="volver-cuenta" href="#catalogo">← Volver a los kits</a>
+  <section class="cuenta">
+    <div class="resumen" id="acceso">
+      <span class="categoria">Cuenta de prueba</span>
+      <h1 id="titulo-acceso">Iniciar sesión</h1>
+      <p id="motivo">Consulta tus pedidos y termina tu compra.</p>
+      <form id="identidad" method="post">
+        <label>Usuario<input name="usuario" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="ayuda-alias"></label>
+        <small id="ayuda-alias" hidden>Elige un alias ficticio de 3 a 32 caracteres. Usa letras sin tildes, números, puntos o guiones.</small>
+        <label>Contraseña<input name="clave" type="password" minlength="12" maxlength="128" required autocomplete="current-password" aria-describedby="ayuda-clave"></label>
+        <small id="ayuda-clave" hidden>Entre 12 y 128 caracteres. Usa una contraseña exclusiva para esta práctica.</small>
+        <label id="repetir" hidden>Repite la contraseña<input name="copia" type="password" autocomplete="new-password" maxlength="128" required disabled></label>
+        <label class="check"><input type="checkbox" id="ver-clave"> Mostrar contraseña</label>
+        <button class="primario" type="submit">Iniciar sesión</button>
+      </form>
+      <p class="alternar"><span>¿Es tu primera vez?</span> <a href="#/registro">Crear cuenta</a></p>
+    </div>
+    <div class="resumen" id="perfil" hidden>
+      <span class="categoria">Mi cuenta</span>
+      <h1 id="saludo"></h1>
+      <p id="bono-cuenta" class="oferta" hidden>Tienes un bono de familia numerosa disponible. Introduce el código en el carrito para ahorrar un 15 %.</p>
+      <h2>Últimos pedidos</h2><div id="historial"></div>
+      <div class="opciones"><a href="#/carrito" class="cta">Ir al carrito</a><button type="button" id="desconectar">Cerrar sesión</button></div>
+    </div>
+    <p id="estado-cuenta" role="status"></p>
+  </section>
+</div>
 <div data-vista="plan" hidden><a class="volver" href="#catalogo">← Volver a los kits</a><section id="calculadora">
   <h1>Calcula tus provisiones</h1>
   <p>Indica cuántas personas hay en casa y para cuántos días quieres prepararte. Compara la estimación con lo que ya tienes.</p>
@@ -55,6 +84,11 @@
       <label class="check"><input type="radio" name="criterio" value="general" checked> General · 2.000 kcal por persona y día</label>
       <label class="check"><input type="radio" name="criterio" value="perfiles"> Por edades · 2.000 por adulto, 1.600 por niño y 1.800 por mayor</label>
     </fieldset>
+    <div role="status"><div class="oferta" id="familia-plan" hidden>
+      <strong>¿Tenéis título de familia numerosa?</strong>
+      <p>Podéis ahorrar un 15 % con un bono. Pedidlo al gestor de la práctica con vuestro usuario y la dirección ficticia de entrega. El número de niños solo activa este aviso.</p>
+      <a href="#/carrito">Ver el descuento en el carrito →</a>
+    </div></div>
     <p class="fuentes">Estimación del ejercicio. Agua diaria por persona, 3 L. Añade 1,5 L por mascota y 1 L por lactante.</p></form>
     <div class="resultado" aria-live="polite" aria-atomic="true"><h2>Provisiones estimadas</h2><div id="raciones" class="medidas"></div><div id="comparativa"></div><a id="sugerencia" href="#/kit/familiar">Ver kit familiar</a></div>
   </div>
@@ -67,17 +101,29 @@
 <div data-vista="producto" hidden><a class="volver" href="#catalogo">← Volver a los kits</a>
 <section id="producto" tabindex="-1" aria-label="Ficha de producto"></section></div>
 <div data-vista="carrito" hidden><a class="volver" href="#catalogo">← Seguir explorando los kits</a>
-<section id="pedido" tabindex="-1"><h1>Tu carrito</h1><p>Compra de demostración. Usa una dirección ficticia y los datos de pago de prueba.</p><div class="caja"><div class="resumen"><h2>Resumen del pedido</h2><div id="lineas"></div><div id="importe"></div></div>
-  <form id="compra" autocomplete="off">
+<section id="pedido" tabindex="-1"><h1>Tu carrito</h1><p>Compra de demostración. Usa una dirección ficticia y los datos de pago de prueba.</p><div class="caja"><div class="resumen"><h2>Resumen del pedido</h2><div id="lineas"></div><div id="importe"></div>
+    <div class="oferta" id="familia-carrito" hidden>
+      <strong id="titular-bono">¿Familia numerosa? Ahorra un 15 %</strong>
+      <p id="mensaje-bono" role="status"></p>
+      <button id="usar-bono" type="button" hidden>Introducir bono</button>
+    </div></div>
+  <div id="continuar" class="resumen" hidden>
+    <span class="categoria">Entrega y pago</span>
+    <h2>Continúa con tu cuenta</h2>
+    <p>Guardamos los kits en esta pestaña. Inicia sesión para introducir la dirección y elegir cómo pagar.</p>
+    <div class="opciones"><a class="cta" href="#/cuenta">Iniciar sesión</a><a href="#/registro">Crear cuenta</a></div>
+  </div>
+  <form id="compra" autocomplete="off" hidden>
+    <div class="titular">Compras como <a href="#/cuenta" id="titular"></a></div>
     <details class="privacidad-compra"><summary>Privacidad de la compra de prueba</summary>
       <p>Usa datos ficticios. El servidor cifra la dirección para comprobar reintentos y bonos. El código postal se usa para consultar alertas. Los datos de la tarjeta se validan en tu navegador.</p>
-      <p>El pedido permanece en el almacén de la práctica hasta su retirada por el gestor. Quien tenga el enlace podrá consultar el resumen y el PDF. Guarda el enlace en privado.</p>
+      <p>El pedido permanece en el almacén de la práctica hasta su retirada por el gestor. Para consultar el resumen o el PDF vuelve a iniciar sesión con tu cuenta.</p>
     </details>
 
     <label>Dirección de entrega ficticia<input name="direccion" minlength="5" maxlength="160" placeholder="Calle de Ejemplo 10" required></label>
     <label>Código postal de prueba<input name="codigo_postal" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="28001" required></label>
     <details class="bonificacion"><summary>Descuento de familia numerosa · 15 %</summary>
-      <p>Introduce el bono de prueba que te haya entregado el gestor tras revisar el título vigente. Está asociado a tu dirección de entrega y se utiliza una sola vez.</p>
+      <p>Introduce el bono de prueba que te haya entregado el gestor tras revisar el título vigente. Solo sirve para tu cuenta y la dirección ficticia autorizada. Caduca a las 24 horas y se usa una sola vez.</p>
       <label>Código del bono<input name="bono" maxlength="32" autocomplete="off" spellcheck="false"></label>
       <button type="button" id="aplicar-bono">Comprobar bono</button>
       <button type="button" id="quitar-bono" hidden>Retirar bono</button>
@@ -98,6 +144,6 @@
 </div>
 <p id="anuncio" class="solo-lector" role="status"></p></main><footer>rescEU-Kit · Proyecto académico UF2406 · Compra simulada
 <details class="privacidad"><summary>Privacidad y datos del navegador</summary>
-<p>Esta pestaña recuerda el carrito y la composición del hogar. El navegador recuerda el contraste. Al limpiar estos datos se vacía también el formulario. Los pedidos confirmados siguen disponibles en el servidor.</p>
+<p>Esta pestaña recuerda el carrito y la composición del hogar. El navegador recuerda el contraste. Una cookie de sesión permite acceder a tu cuenta durante 8 horas. El servidor conserva tu alias, una contraseña protegida mediante hash y tus pedidos. Usa datos ficticios. Al limpiar estos datos se vacía también el formulario. Los pedidos confirmados siguen disponibles en el servidor.</p>
 <button type="button" id="limpiar">Limpiar mis datos de este navegador</button></details></footer>
 </body></html>

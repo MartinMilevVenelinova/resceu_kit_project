@@ -10,6 +10,16 @@ from app.models.kit import Categoria, KitEmergencia
 
 SEMILLA = Path(__file__).resolve().parents[1] / "static" / "kits.json"
 ESQUEMA = """
+CREATE TABLE IF NOT EXISTS usuarios(
+    nombre TEXT PRIMARY KEY, sal BLOB NOT NULL, derivada BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sesiones(
+    huella TEXT PRIMARY KEY, usuario TEXT NOT NULL REFERENCES usuarios(nombre),
+    vence INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS intentos(
+    nombre TEXT PRIMARY KEY, cantidad INTEGER NOT NULL, vence INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS zonas_alerta(codigo_postal TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS bonos_familia(
     huella TEXT PRIMARY KEY, destino BLOB NOT NULL, vence INTEGER NOT NULL
@@ -64,6 +74,18 @@ def inicializar(ruta: Path) -> None:
     ruta.parent.mkdir(parents=True, exist_ok=True)
     with conexion(ruta) as db:
         db.executescript(ESQUEMA)
+        # Migración aditiva para conservar los recibos anteriores a las cuentas.
+        db.execute("BEGIN IMMEDIATE")
+        for tabla in ("pedidos", "bonos_familia"):
+            columnas = db.execute(f"PRAGMA table_info({tabla})")
+            if "usuario" not in {fila["name"] for fila in columnas}:
+                db.execute(
+                    f"ALTER TABLE {tabla} ADD COLUMN usuario TEXT "
+                    "REFERENCES usuarios(nombre)"
+                )
+            db.execute(
+                f"CREATE INDEX IF NOT EXISTS {tabla}_usuario ON {tabla}(usuario)"
+            )
         for datos in json.loads(SEMILLA.read_text(encoding="utf-8-sig")):
             kit = KitEmergencia(**{**datos, "categoria": Categoria(datos["categoria"])})
             db.execute(

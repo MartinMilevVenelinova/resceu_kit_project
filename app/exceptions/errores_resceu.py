@@ -29,3 +29,15 @@ class PagoRechazadoError(RescEUError):
     """La pasarela simulada ha denegado la autorización."""
 
     status = HTTPStatus.CONFLICT
+
+
+class AccesoError(RescEUError):
+    """El navegador necesita iniciar sesión."""
+
+    status = HTTPStatus.UNAUTHORIZED
+
+
+class DemasiadosIntentosError(RescEUError):
+    """Se ha alcanzado el límite temporal de intentos."""
+
+    status = HTTPStatus.TOO_MANY_REQUESTS

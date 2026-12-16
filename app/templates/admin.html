@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Protección Civil · rescEU-Kit</title>
   <link rel="stylesheet" href="/static/styles.css?v=e2">
-  <script type="module" src="/static/js/admin.js?v=e2"></script>
+  <script type="module" src="/static/js/admin.js?v=cuentas1"></script>
 </head>
 <body class="admin">
 <a class="salto" href="#principal">Saltar al contenido</a>
@@ -57,6 +57,7 @@
     <section><h2>Bonos de familia numerosa</h2>
       <form id="emitir">
         <p>Revisa el título ficticio vigente. Cada bono sirve para un pedido durante 24 horas.</p>
+        <label>Usuario registrado<input name="usuario" required minlength="3" maxlength="32" autocomplete="off"></label>
         <label>Dirección ficticia del hogar<input name="direccion" minlength="5" maxlength="160" required autocomplete="off"></label>
         <label class="check"><input name="revisado" type="checkbox" required> He revisado la acreditación ficticia vigente.</label>
         <button class="primario">Emitir bono de prueba</button>

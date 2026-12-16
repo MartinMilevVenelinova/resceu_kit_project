@@ -11,13 +11,16 @@ Aplicación de la evaluación E2 de UF2406 para estimar provisiones de un hogar,
 | Planificar | La calculadora combina adultos, niños, mayores, mascotas, lactantes y días. El modo general usa 3 L y 2.000 kcal por persona y día. Dos adultos, un niño y un mayor durante tres días dan **36 L, 24.000 kcal y un botiquín**. El modo por edades conserva la variante del Día 4. Indica cuánto cubre el carrito y qué falta. |
 | Comparar kits | Hay cuatro fichas con imágenes, unidades, formatos, precio y existencias. El kit familiar aporta **9 L** en seis botellas de 1,5 L y **6.000 kcal** entre lentejas, garbanzos, galletas y barritas. Los otros tres kits son el botiquín, el kit para apagones y la mochila de evacuación. |
 | Navegar | El carrusel cambia cada 10 segundos mientras está activo. Admite pausa y navegación manual. Con movimiento reducido arranca en modo manual. La cabecera muestra las unidades del carrito y al añadir un kit aparece una confirmación. |
+| [Crear cuenta](https://martinmilevvene.pythonanywhere.com/#/registro) | El catálogo, la calculadora y el carrito son públicos. Para introducir la dirección y pagar, crea una cuenta con un alias de prueba y una contraseña exclusiva de 12 a 128 caracteres o inicia sesión. La selección se mantiene al entrar. |
 | Comprar | En el carrito puedes ajustar cantidades, introducir una dirección y un código postal ficticios y elegir tarjeta de prueba o Apple Pay simulado. Puedes ensayar una autorización o un rechazo. El carrito y el último hogar válido se conservan al recargar la misma pestaña. |
-| Consultar el pedido | Tras confirmar se vacía el carrito y se abre una página propia con artículos, unidades, precios, descuento, IVA y total. Guarda ese enlace para volver al pedido. La descarga de la factura de prueba y la ficha de resiliencia comienza al confirmar y también está disponible desde el resumen. |
+| Consultar el pedido | Tras confirmar se vacía el carrito y se abre una página propia con artículos, unidades, precios, descuento, IVA y total. En **Mi cuenta** puedes volver a abrir tus diez pedidos más recientes. Los pedidos nuevos y sus PDF requieren la sesión del comprador. Los anteriores al registro conservan su enlace privado. La descarga de la factura de prueba y la ficha de resiliencia comienza al confirmar y también está disponible desde el resumen. |
 | Gestionar alertas y bonos | En `/admin`, el gestor puede consultar el inventario, reservar o liberar cualquiera de los cuatro kits, registrar envíos prioritarios simulados, bloquear o habilitar entregas en un código postal y emitir un bono tras revisar una acreditación ficticia de familia numerosa. |
 
 ### Cómo funciona el descuento
 
-El bono de la práctica da un **15 % antes del IVA**, está vinculado a la dirección autorizada, caduca a las 24 horas y se consume al confirmar una compra. El servidor comprueba su validez, la dirección y el stock dentro de la transacción. Si el pago se rechaza o falla la reserva, el bono sigue disponible mientras esté vigente.
+Al indicar tres o más niños aparece un aviso en la calculadora. Cualquier hogar puede consultar el descuento en el carrito. El tamaño del hogar no concede el descuento. El gestor revisa la acreditación ficticia en la práctica y emite el código desde `/admin` para un usuario registrado y su dirección de prueba. Si hay un bono vigente, aparece un aviso en **Mi cuenta** y en el carrito. Pulsa **Introducir bono**, escribe el código y pulsa **Comprobar bono**.
+
+El bono de la práctica da un **15 % antes del IVA**, está vinculado a la cuenta y la dirección autorizadas, caduca a las 24 horas y se consume al confirmar una compra. El servidor comprueba su validez, la dirección y el stock dentro de la transacción. Si el pago se rechaza o falla la reserva, el bono sigue disponible mientras esté vigente.
 
 | Dos kits familiares | Sin bono | Con bono válido |
 | --- | ---: | ---: |
@@ -53,6 +56,10 @@ Prueba la calculadora con los valores iniciales y abre la ficha del kit familiar
 | Reglas y almacenamiento | `app/services/` aplica las reglas de cálculo, compra, bonos, alertas y generación del PDF. `app/models/` gestiona SQLite. |
 | Persistencia | En local, `instance/` contiene la base y la clave de cifrado de las direcciones. En PythonAnywhere los datos se guardan en `~/.resceu-kit/`, fuera del directorio del código. Para restaurar pedidos y descifrar las direcciones hay que conservar juntos la base y su clave correspondiente. |
 | Pruebas | `tests/` crea almacenes temporales e independientes. Los escenarios multiusuario abren conexiones HTTP en paralelo y comprueban también el estado final de SQLite. |
+
+### Cuentas de demostración
+
+Se utilizan alias ficticios, sin correo electrónico ni recuperación de contraseña. El servidor guarda la derivada PBKDF2-SHA256 con una sal aleatoria por cuenta y limita los intentos fallidos por alias. La sesión usa una cookie HttpOnly de ocho horas, con Secure en el dominio público. Al cerrar sesión se revoca la cookie y se vacían el formulario, el hogar y el carrito. Las compras y los PDF nuevos se verifican en el servidor. Al actualizar la base previa, los bonos antiguos sin titular requieren una nueva emisión.
 
 ## Verificación
 

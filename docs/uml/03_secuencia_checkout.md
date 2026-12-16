@@ -7,8 +7,18 @@ sequenceDiagram
     participant H as Aplicación HTTP
     participant S as Servicio de pedidos
     participant D as SQLite
+    C->>V: Preparar carrito público
+    opt Sin sesión
+        V->>H: Registro o inicio de sesión
+        H->>D: Validar cuenta y crear sesión
+        H-->>V: Cookie HttpOnly
+    end
     C->>V: Confirmar selección y pago simulado
     V->>H: POST /api/pedidos con solicitud única
+    H->>D: Verificar sesión vigente
+    break Sesión inválida
+        H-->>V: 401 y solicitar acceso
+    end
     H->>S: Validar carrito, dirección y pago
     alt Entrada inválida o pago rechazado
         S-->>H: Error de validación o pago
@@ -19,7 +29,7 @@ sequenceDiagram
             D-->>S: Pedido anterior
             S-->>H: Misma referencia o error por datos distintos
         else Solicitud nueva
-            S->>D: Verificar zona, bono, bloqueo y unidades
+            S->>D: Verificar zona, titular y dirección del bono, bloqueo y unidades
             alt Alerta, bono inválido, stock insuficiente o fallo
                 S->>D: ROLLBACK
                 S-->>H: Error de negocio o técnico
@@ -33,10 +43,10 @@ sequenceDiagram
         opt Pedido confirmado
             V->>V: Vaciar carrito y abrir recibo
             V->>H: GET /pedido/{id}
-            H->>D: Leer precios y cantidades registrados
+            H->>D: Verificar titular y leer precios y cantidades registrados
             H-->>V: Resumen de compra
             V->>H: GET /ficha/{id}
-            H->>D: Leer el mismo pedido
+            H->>D: Verificar titular y leer el mismo pedido
             H-->>V: Factura y guía familiar en PDF
             V-->>C: Mostrar resumen y descargar PDF
         end

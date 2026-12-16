@@ -10,6 +10,8 @@ flowchart LR
         Cal(["Calcular provisiones"])
         Cat(["Comparar kits"])
         Car(["Preparar carrito"])
+        Acceso(["Registrarse o iniciar sesión"])
+        Sesion(["Verificar sesión del comprador"])
         Com(["Confirmar pedido"])
         Stock(["Validar stock y alertas"])
         Bono(["Validar bono"])
@@ -23,7 +25,10 @@ flowchart LR
     C --- Cal
     C --- Cat
     C --- Car
+    C --- Acceso
     C --- Com
+    Com -.->|«include»| Sesion
+    Pdf -.->|«include» en nuevos pedidos| Sesion
     C --- Pdf
     Com -.->|«include»| Stock
     Bono -.->|«extend» si se solicita descuento| Com

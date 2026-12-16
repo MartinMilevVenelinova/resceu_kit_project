@@ -25,6 +25,8 @@ class PruebasResceu(TestCase):
         self.addCleanup(self.temporal.cleanup)
         self.app = Aplicacion(Path(self.temporal.name), "clave-de-prueba")
         self.ruta = self.app.ruta
+        with conexion(self.ruta) as db:
+            db.execute("INSERT INTO usuarios VALUES('hogar', X'00', X'00')")
 
     def comprar(self, **cambios: object) -> dict:
         datos = dict(
@@ -33,7 +35,9 @@ class PruebasResceu(TestCase):
             familia=False,
             lineas={"familiar": 2},
         )
-        return procesar_compra(self.ruta, self.app.cifrado, {**datos, **cambios})
+        return procesar_compra(
+            self.ruta, self.app.cifrado, {**datos, **cambios}, "hogar"
+        )
 
     def test_hogar_cuatro_personas(self) -> None:
         self.assertEqual(
@@ -69,7 +73,7 @@ class PruebasResceu(TestCase):
     def test_precio_y_descuento(self) -> None:
         self.assertEqual(importes(20000, True), (3000, 3570, 20570))
         self.assertEqual(importes(20000, False), (0, 4200, 24200))
-        codigo = emitir(self.ruta, self.app.cifrado, "Calle de Ejemplo 10")
+        codigo = emitir(self.ruta, self.app.cifrado, "Calle de Ejemplo 10", "hogar")
         solicitud = str(uuid4())
         recibo = self.comprar(familia=True, bono=codigo, solicitud=solicitud)
         self.assertEqual(recibo["total"], 24684)
@@ -80,7 +84,7 @@ class PruebasResceu(TestCase):
             self.comprar(familia=True, bono=codigo)
 
     def test_descuento_exige_bono_vigente_del_hogar(self) -> None:
-        codigo = emitir(self.ruta, self.app.cifrado, "Calle de Ejemplo 10")
+        codigo = emitir(self.ruta, self.app.cifrado, "Calle de Ejemplo 10", "hogar")
         for cambios in (
             {},
             {"bono": "incorrecto"},
@@ -95,7 +99,7 @@ class PruebasResceu(TestCase):
         self.assertEqual(catalogo(self.ruta)[0]["stock"], 10)
 
     def test_bono_se_conserva_si_falla_stock(self) -> None:
-        codigo = emitir(self.ruta, self.app.cifrado, "Calle de Ejemplo 10")
+        codigo = emitir(self.ruta, self.app.cifrado, "Calle de Ejemplo 10", "hogar")
         with self.assertRaises(ValueError):
             self.comprar(familia=True, bono=codigo, lineas={"medico": 99})
         self.assertEqual(self.comprar(familia=True, bono=codigo)["total"], 24684)

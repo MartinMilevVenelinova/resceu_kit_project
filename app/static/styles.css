@@ -141,7 +141,7 @@ footer {padding-block:1.4rem;border-top:1px solid var(--line);color:var(--muted)
 article h3 + p {color:var(--muted)}
 [data-vista] h1 {font-size:clamp(2.4rem,5vw,4.4rem);line-height:1.04}
 [data-vista="carrito"] #pedido {border:0}
-[data-vista="carrito"] .resumen:only-child,#pedido .caja:has(#compra[hidden]) {grid-template-columns:1fr}
+[data-vista="carrito"] .resumen:only-child,#pedido .caja:has(#compra[hidden]):has(#continuar[hidden]) {grid-template-columns:1fr}
 #producto {padding-top:1.25rem}
 .producto-portada {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:stretch;border:1px solid var(--line);border-radius:1.2rem;overflow:hidden;background:var(--panel);margin-bottom:2.5rem}
 .producto-portada img {width:100%;height:100%;max-height:24rem;object-fit:contain;background:#f5ece0}
@@ -203,4 +203,45 @@ h1,h2,h3,td,th,.referencia,.acciones,.medidas strong,#bono-emitido {overflow-wra
   .admin .inventario th:nth-child(2) {width:18%}
   .admin .inventario th:nth-child(3) {width:24%}
   .barra .marca {font-size:1.15rem}
+}
+
+/* Acceso, historial y descuentos */
+#acceso-cuenta,.opciones,.pedido-propio {display:flex;align-items:center;gap:.45rem}
+#acceso-cuenta {color:var(--accent);font-weight:650;white-space:nowrap}
+.cuenta {max-width:31rem;margin:auto;padding-block:clamp(1rem,5vw,4rem)}
+.cuenta .resumen {padding:clamp(1.1rem,4vw,2.1rem);box-shadow:0 12px 35px #0002}
+.cuenta h1 {font-size:clamp(2rem,4vw,2.65rem);margin:.55rem 0 1rem;overflow-wrap:anywhere}
+#identidad {display:grid;gap:1rem}
+#identidad small {margin-top:-.6rem}
+#identidad small,#motivo,.alternar,#continuar p {color:var(--muted)}
+.alternar {text-align:center;margin:1.4rem 0 0}
+#estado-cuenta,#estado {color:var(--accent);margin-top:1rem}
+.opciones {flex-wrap:wrap;gap:1rem}
+.pedido-propio {justify-content:space-between;border-top:1px solid var(--line);padding:.8rem 0;flex-wrap:wrap}
+#historial {margin-bottom:1.3rem}
+#continuar h2 {margin-top:.65rem}
+.oferta {margin-top:1rem;padding:1rem;background:var(--soft);border-radius:.7rem;border-left:3px solid var(--accent)}
+.oferta strong {color:var(--accent)}
+.oferta p {font-size:.92rem;margin:.4rem 0;color:var(--ink)}
+.oferta button {margin-top:.5rem;font-size:.92rem}
+.oferta.activa {border-color:var(--sage)}
+.oferta.activa strong {color:var(--sage)}
+#bono-cuenta {margin-bottom:1.5rem}
+.titular {overflow-wrap:anywhere}
+@media(min-width:651px) and (max-width:900px){
+  .cabecera-tienda .barra {display:grid;grid-template-columns:1fr auto auto;gap:.35rem 1rem;padding-block:.5rem}
+  .cabecera-tienda nav {grid-row:2;grid-column:1/-1}
+}
+@media(max-width:650px){
+  .cabecera-tienda nav {justify-content:space-between;gap:.4rem;grid-column:1/-1}
+  .cabecera-tienda nav a {padding-block:.35rem}
+}
+@media(max-width:430px){
+  .cabecera-tienda .barra {grid-template-columns:1fr auto;gap:.3rem}
+  .cabecera-tienda .marca {font-size:1.05rem}
+  .cabecera-tienda #contraste {grid-column:2;grid-row:1;font-size:.72rem;padding:.4rem .5rem}
+  .cabecera-tienda nav {grid-column:1;grid-row:2;gap:.5rem;justify-content:space-between}
+  .cabecera-tienda nav a {font-size:.8rem}
+  .cabecera-tienda .acceso-carrito {grid-column:2;grid-row:2;padding:.3rem .6rem;min-height:36px;font-size:.82rem}
+  .acceso-carrito:has(svg) span,#acceso-cuenta svg {display:none}
 }

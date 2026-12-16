@@ -82,12 +82,13 @@ def _reservar(db: sqlite3.Connection, lineas: dict) -> list[tuple]:
     return detalle
 
 
-def procesar_compra(ruta: Path, cifrado: Fernet, datos: dict) -> dict:
+def procesar_compra(ruta: Path, cifrado: Fernet, datos: dict, usuario: str) -> dict:
     """Confirma un carrito completo y evita el doble descuento por reintento.
 
     Args:
         ruta: Base SQLite del proyecto.
         cifrado: Clave local para proteger la dirección.
+        usuario: Cuenta autenticada por el servidor.
         datos: Solicitud, líneas, indicador de descuento y dirección ficticia.
 
     Returns:
@@ -115,7 +116,11 @@ def procesar_compra(ruta: Path, cifrado: Fernet, datos: dict) -> dict:
         ).fetchone()
         if anterior:
             misma = cifrado.decrypt(anterior["direccion"]).decode() == direccion
-            if anterior["huella"] != huella or not misma:
+            if (
+                anterior["usuario"] != usuario
+                or anterior["huella"] != huella
+                or not misma
+            ):
                 raise ValueError("La solicitud ya corresponde a otro carrito.")
             pedido, total = anterior["id"], anterior["total"]
         else:
@@ -127,14 +132,15 @@ def procesar_compra(ruta: Path, cifrado: Fernet, datos: dict) -> dict:
                     "Alerta Roja de prueba. Verifica el código postal de entrega."
                 )
             if familia:
-                bono = comprobar(db, cifrado, datos)
+                bono = comprobar(db, cifrado, datos, usuario)
                 db.execute("DELETE FROM bonos_familia WHERE huella=?", (bono,))
             detalle = _reservar(db, lineas)
             base = sum(cantidad * precio for _, cantidad, precio in detalle)
             descuento, iva, total = importes(base, familia)
             pedido = uuid4().hex
             db.execute(
-                "INSERT INTO pedidos VALUES(?,?,?,?,?,?,?,?)",
+                "INSERT INTO pedidos(id,solicitud,huella,direccion,base,"
+                "descuento,iva,total,usuario) VALUES(?,?,?,?,?,?,?,?,?)",
                 (
                     pedido,
                     solicitud,
@@ -144,6 +150,7 @@ def procesar_compra(ruta: Path, cifrado: Fernet, datos: dict) -> dict:
                     descuento,
                     iva,
                     total,
+                    usuario,
                 ),
             )
             db.executemany(

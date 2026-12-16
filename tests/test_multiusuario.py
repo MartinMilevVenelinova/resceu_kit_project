@@ -34,10 +34,20 @@ def servir(instancia):
             hilo.join()
 
 
-def peticion(puerto, ruta, datos=None, gestor=False):
+def registrar(puerto, usuario):
+    estado, cookie = peticion(
+        puerto, "/api/registro", dict(usuario=usuario, clave="clave de prueba")
+    )
+    assert estado == 200 and cookie
+    return cookie
+
+
+def peticion(puerto, ruta, datos=None, gestor=False, cookie=""):
     cliente = HTTPConnection("127.0.0.1", puerto, timeout=15)
     try:
         cabeceras = {"Content-Type": "application/json"}
+        if cookie:
+            cabeceras["Cookie"] = cookie
         if gestor:
             cabeceras["Authorization"] = "Bearer clave-de-prueba"
         cliente.request(
@@ -48,6 +58,8 @@ def peticion(puerto, ruta, datos=None, gestor=False):
         )
         respuesta = cliente.getresponse()
         cuerpo = respuesta.read()
+        if ruta == "/api/registro" and respuesta.status == 200:
+            return respuesta.status, respuesta.getheader("Set-Cookie").split(";")[0]
         if respuesta.getheader("Content-Type").startswith("application/json"):
             cuerpo = json.loads(cuerpo)
         return respuesta.status, cuerpo
@@ -75,6 +87,10 @@ def compra(numero):
 def test_doce_compras_concurrentes(tmp_path, caso, esperados):
     solicitudes = [compra(i) for i in range(12)]
     with servir(tmp_path) as puerto:
+        cookies = [registrar(puerto, "hogar0")] * 12
+        if caso == "ocho unidades":
+            for i in range(1, 12):
+                cookies[i] = registrar(puerto, "hogar" + str(i))
         if caso == "misma solicitud":
             solicitudes = [solicitudes[0]] * len(solicitudes)
         if caso == "mismo bono":
@@ -82,7 +98,7 @@ def test_doce_compras_concurrentes(tmp_path, caso, esperados):
             estado, bono = peticion(
                 puerto,
                 "/api/bonos/emitir",
-                {"direccion": direccion, "revisado": True},
+                {"usuario": "hogar0", "direccion": direccion, "revisado": True},
                 gestor=True,
             )
             assert estado == 200
@@ -91,12 +107,12 @@ def test_doce_compras_concurrentes(tmp_path, caso, esperados):
 
         inicio = Barrier(len(solicitudes))
 
-        def enviar(datos):
+        def enviar(datos, cookie):
             inicio.wait(timeout=10)
-            return peticion(puerto, "/api/checkout", datos)
+            return peticion(puerto, "/api/checkout", datos, cookie=cookie)
 
         with ThreadPoolExecutor(max_workers=len(solicitudes)) as pool:
-            respuestas = list(pool.map(enviar, solicitudes))
+            respuestas = list(pool.map(enviar, solicitudes, cookies))
         codigos = [codigo for codigo, _ in respuestas]
         assert {c: codigos.count(c) for c in set(codigos)} == esperados
         total = 6685 if caso == "mismo bono" else 7865
@@ -119,18 +135,21 @@ def test_reinicio_conserva_pedidos_independientes(tmp_path):
     with servir(tmp_path) as puerto:
         for i, kit in enumerate(("familiar", "mochila")):
             datos = dict(compra(i), lineas={kit: 1})
-            estado, recibo = peticion(puerto, "/api/checkout", datos)
+            cookie = registrar(puerto, "cliente" + str(i))
+            estado, recibo = peticion(puerto, "/api/checkout", datos, cookie=cookie)
             assert estado == 200
-            recibos.append(recibo)
-    assert recibos[0]["pedido"] != recibos[1]["pedido"]
+            recibos.append((recibo, cookie))
+    assert recibos[0][0]["pedido"] != recibos[1][0]["pedido"]
     with servir(tmp_path) as puerto:
-        for recibo, total in zip(recibos, ("145,20 €", "59,29 €")):
-            estado, pagina = peticion(puerto, "/pedido/" + recibo["pedido"])
+        for (recibo, cookie), total in zip(recibos, ("145,20 €", "59,29 €")):
+            estado, pagina = peticion(
+                puerto, "/pedido/" + recibo["pedido"], cookie=cookie
+            )
             assert estado == 200 and total in pagina.decode()
             assert pagina.count(recibo["pedido"].encode()) >= 1
-            otro = next(r for r in recibos if r != recibo)
+            otro = next(r for r, _ in recibos if r != recibo)
             assert otro["pedido"].encode() not in pagina
-            estado, pdf = peticion(puerto, recibo["ficha"])
+            estado, pdf = peticion(puerto, recibo["ficha"], cookie=cookie)
             assert estado == 200 and pdf.startswith(b"%PDF-")
         estado, kits = peticion(puerto, "/api/kits")
         assert estado == 200
@@ -146,6 +165,8 @@ def test_alerta_zonal_durante_dos_carritos_abiertos(tmp_path):
     afectados = compra(1)
     vecinos = dict(compra(2), codigo_postal="28002")
     with servir(tmp_path) as puerto:
+        uno = registrar(puerto, "primero")
+        dos = registrar(puerto, "segundo")
         # Ambos hogares consultan el inventario antes de la intervención del gestor.
         for _ in (afectados, vecinos):
             estado, kits = peticion(puerto, "/api/kits")
@@ -154,10 +175,10 @@ def test_alerta_zonal_durante_dos_carritos_abiertos(tmp_path):
         activar = dict(zona, activa=True)
         ruta = "/api/alerta"
         assert peticion(puerto, ruta, activar, gestor=True)[0] == 200
-        assert peticion(puerto, "/api/checkout", afectados)[0] == 423
-        assert peticion(puerto, "/api/checkout", vecinos)[0] == 200
+        assert peticion(puerto, "/api/checkout", afectados, cookie=uno)[0] == 423
+        assert peticion(puerto, "/api/checkout", vecinos, cookie=dos)[0] == 200
         assert peticion(puerto, ruta, dict(zona, activa=False), gestor=True)[0] == 200
-        assert peticion(puerto, "/api/checkout", afectados)[0] == 200
+        assert peticion(puerto, "/api/checkout", afectados, cookie=uno)[0] == 200
         with conexion(tmp_path / "resceu.db") as db:
             assert db.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0] == 2
             assert (

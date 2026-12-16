@@ -159,7 +159,7 @@ alEnviar(despacho, async () => {
 
 alEnviar(emitir, async () => {
   const datos = await enviar("bonos/emitir", {
-    direccion: emitir.elements.direccion.value, revisado: emitir.elements.revisado.checked
+    usuario: emitir.elements.usuario.value, direccion: emitir.elements.direccion.value, revisado: emitir.elements.revisado.checked
   });
   emitir.reset();
   return "Código para el hogar: " + datos.bono;

@@ -84,6 +84,8 @@ Escenario: Recalcular dos unidades y respetar las existencias
   Entonces se mantienen dos unidades y aparece el aviso de stock
 ~~~
 
+**Ampliación de la práctica.** El catálogo, el plan y la edición del carrito permanecen abiertos. El formulario de compra, las dos rutas de confirmación y la validación del bono requieren sesión. La aplicación comprueba el titular de cada nuevo pedido y de su PDF. El aviso de la calculadora es informativo. El gestor autoriza el bono para una cuenta y una dirección. Estos controles amplían HU-04, HU-05, HU-06 y HU-08 y se prueban en `tests/test_http.py`.
+
 ### HU-05 · Confirmación atómica · 8 PH
 
 **Como** comprador, **quiero** que el servidor confirme mi pedido una sola vez **para** evitar duplicados cuando se interrumpe la conexión.

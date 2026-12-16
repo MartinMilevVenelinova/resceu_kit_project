@@ -70,6 +70,18 @@ classDiagram
     class FichaPDF {
         +generar_ficha() bytes
     }
+    class Usuario {
+        +str nombre
+        +bytes sal
+        +bytes derivada
+    }
+    class Sesion {
+        +str huella
+        +int vence
+    }
+    Usuario "1" --> "0..*" Sesion : inicia
+    Usuario "0..1" --> "0..*" Pedido : realiza
+    Usuario "0..1" --> "0..*" Bono : recibe
     Hogar ..> Provisiones : calcula
     KitEmergencia --> Categoria : pertenece
     KitEmergencia "1" *-- "1" Inventario : disponibilidad
